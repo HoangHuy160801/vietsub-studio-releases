@@ -24,9 +24,9 @@
 <textarea id="command" rows="4" placeholder="Nhập lệnh tiếng Việt hoặc English — ví dụ: Cầm điện thoại trước gương, xoay nhẹ / Hold a phone in front of a mirror and turn gently"></textarea>
 <div class="grid">
 <label class="field">Thời lượng xuất<select id="exportDuration"><option>10</option><option>12</option><option selected>15</option><option>18</option><option>20</option></select><small>giây</small></label>
-<label class="field">Chất lượng xuất<select id="exportQuality"><option value="720">720 × 1280</option><option value="1080" selected>1080 × 1920</option></select><small>9:16 · bitrate cao</small></label>
+<label class="field">Chất lượng xuất<select id="exportQuality"><option value="720">720 × 1280 · 9:16</option><option value="1080" selected>1080 × 1920 · 9:16</option><option value="2160">4K · 2160×3840 · 9:16</option></select><small id="qualityHint">9:16 · bitrate cao</small></label>
 </div>
-<p class="hint">Clip AI nguồn khoảng 5 giây; app tự lặp/nối mượt để xuất đúng thời lượng đã chọn. Nếu nguồn trả thấp, phóng lên 1080 có thể mờ.</p>
+<p class="hint">Clip AI nguồn khoảng 5 giây; app tự lặp/nối mượt để xuất đúng thời lượng đã chọn. Nếu nguồn trả thấp, phóng lên 1080/4K chỉ là nâng nét, không tạo thêm chi tiết thật.</p>
 <button id="generateBtn" class="primary" type="button">✨ Tạo video</button>
 <button id="cancelBtn" class="cancel" type="button" hidden>Hủy</button>
 <p id="status" class="status" aria-live="polite"></p>
