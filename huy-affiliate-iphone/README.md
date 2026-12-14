@@ -68,7 +68,7 @@ App gọi trực tiếp các Hugging Face Space FREE bằng Gradio API từ trì
 11. Wan2.2 Lightning — Saravutw
 12. Wan2.2 — zerogpu-aoti
 
-- Nguồn hết quota/không có GPU sẽ ghi **“đã hết token hôm nay”** kèm tên nguồn và tự chuyển nguồn FREE khác. Guardrail, lỗi schema/mạng và Space ngủ cũng tự chuyển nguồn.
+- Nếu 3 nguồn FREE khác nhau cùng báo hết quota ZeroGPU, app dừng sớm thay vì thử hết 12 nguồn và hiện một thông báo duy nhất theo trạng thái token: chưa lưu token, token chưa kiểm tra, token hợp lệ nhưng hết quota tài khoản, hoặc token lỗi. Guardrail, lỗi schema/mạng và Space ngủ vẫn tự chuyển nguồn.
 - Thêm nhiều Space giúp tránh một Space chết/đổi schema/bị guardrail, nhưng **không đảm bảo vượt quota ZeroGPU theo tài khoản Hugging Face**: nhiều Space vẫn có thể dùng chung quota của token/tài khoản. Nếu tất cả đều báo hết quota, cần chờ quota reset hoặc dùng luồng Meta AI thủ công.
 - Token chỉ lưu trong `localStorage` trên iPhone nếu Huy bật nhớ token. Đây không phải kho mã hóa native; hãy khóa iPhone và xóa token khi không dùng.
 - Ảnh + prompt được gửi tới Space đã chọn để tạo video. Không đưa ảnh/tài liệu riêng tư không muốn gửi lên dịch vụ ngoài.

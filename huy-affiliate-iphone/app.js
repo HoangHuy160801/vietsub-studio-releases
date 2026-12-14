@@ -1,9 +1,11 @@
 'use strict';
 const $=id=>document.getElementById(id), Core=window.HACore, HF=window.HAHF;
-const state={imageBlob:null,imageMeta:null,imageUrl:'',videoBlob:null,videoUrl:'',sourceMeta:null,lastMode:'hf',lastImportFile:null,abort:null,jobCancel:null,generating:false,wakeLock:null,partial:null,segmentReview:null};
+const state={imageBlob:null,imageMeta:null,imageUrl:'',videoBlob:null,videoUrl:'',sourceMeta:null,lastMode:'hf',lastImportFile:null,abort:null,jobCancel:null,generating:false,wakeLock:null,partial:null,segmentReview:null,tokenState:'missing',tokenAccount:''};
 let toastTimer;
-function toast(msg,ms=4200){const e=$('toast');e.textContent=msg;e.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.classList.remove('show'),ms)}
-function status(msg=''){$('status').textContent=msg}
+function toast(msg,ms=4200){const e=$('toast');if(e.classList.contains('show')&&e.textContent===msg)return;e.textContent=msg;e.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.classList.remove('show'),ms)}
+function status(msg=''){if($('status').textContent!==msg)$('status').textContent=msg}
+function showError(e){const msg=cleanStatus(e?.message||e);status(msg);if(e?.showToast!==false&&msg!==$('status').dataset.lastToast){$('status').dataset.lastToast=msg;toast(msg,8000)}}
+function setTokenUi(stateName,detail=''){state.tokenState=stateName;const labels={missing:'HF token FREE · Chưa lưu',unsaved:'HF token FREE · Chưa lưu thay đổi',unchecked:'HF token FREE · Đã lưu, chưa kiểm tra',checking:'HF token FREE · Đang kiểm tra…',valid:'HF token FREE · Đã kiểm tra ✓',invalid:'HF token FREE · Token lỗi',forbidden:'HF token FREE · Token thiếu quyền',malformed:'HF token FREE · Token sai dạng',network:'HF token FREE · Chưa kiểm tra được',unknown:'HF token FREE · Chưa kiểm tra được'};$('tokenSummary').textContent=labels[stateName]||labels.unchecked;if(detail)$('tokenStatus').textContent=detail}
 function cleanStatus(msg){return String(msg||'').replace(/\{.*\}/s,'').replace(/\s+/g,' ').trim()}
 async function decodeImage(blob){
  const url=URL.createObjectURL(blob);
@@ -90,6 +92,7 @@ async function restoreDraft(){try{
 async function setImage(blob){try{status('Đang chuẩn bị ảnh 9:16...');clearVideo();const p=await processImage(blob);state.imageBlob=p.blob;state.imageMeta={width:p.width,height:p.height};if(state.imageUrl)URL.revokeObjectURL(state.imageUrl);state.imageUrl=URL.createObjectURL(p.preview||p.blob);const preview=$('imagePreview');preview.src=state.imageUrl;preview.hidden=false;$('dropEmpty').hidden=true;$('frameBadge').hidden=false;$('imageInfo').textContent=`Đã nhận ảnh ${p.width}×${p.height} · đã giữ trọn nhân vật/sản phẩm trong khung 9:16.`;status('');saveDraft()}catch(e){status('');$('imageInfo').textContent=e.message}}
 async function pasteImage(){try{if(!navigator.clipboard?.read)throw new Error('Safari không cho nút này đọc ảnh.');for(const item of await navigator.clipboard.read()){const type=item.types.find(t=>t.startsWith('image/'));if(type){await setImage(await item.getType(type));return}}toast('Clipboard chưa có ảnh.')}catch(e){toast('Copy ảnh rồi chạm giữ để dán, hoặc bấm Chọn ảnh. '+e.message,6500)}}
 function tokenValue(){return $('hfToken').value.trim()||localStorage.getItem('ha_hf_token')||''}
+async function checkToken(){const t=tokenValue();if(!t){setTokenUi('missing','Chưa lưu token: app dùng quota ẩn danh, dễ hết hơn. Dán token Read rồi bấm Lưu token; app tự kiểm tra.');return{status:'missing',valid:false}}setTokenUi('checking','Đang kiểm tra token với Hugging Face...');const r=await HF.validateToken(t);state.tokenAccount=r.account||'';setTokenUi(r.valid?'valid':r.status,r.valid?`✅ ${r.detail}${r.account?' Tài khoản: '+r.account+'.':''} Nếu tạo video vẫn báo hết quota thì đó là quota ZeroGPU hôm nay, không phải token sai.`:`⚠️ ${r.detail}`);return r}
 async function wake(on){try{if(on&&navigator.wakeLock)state.wakeLock=await navigator.wakeLock.request('screen');if(!on){await state.wakeLock?.release();state.wakeLock=null}}catch{}}
 function setVideo(blob,info){state.videoBlob=blob;if(state.videoUrl)URL.revokeObjectURL(state.videoUrl);state.videoUrl=URL.createObjectURL(blob);const v=$('resultVideo');v.src=state.videoUrl;v.muted=true;v.loop=true;$('resultCard').hidden=false;$('videoInfo').textContent=info;$('resultCard').scrollIntoView({behavior:'smooth'});v.play().catch(()=>{})}
 function drawCover(ctx,video,W,H,alpha=1){const sw=video.videoWidth||720,sh=video.videoHeight||1280,s=Math.max(W/sw,H/sh);ctx.save();ctx.globalAlpha=alpha;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(video,(W-sw*s)/2,(H-sh*s)/2,sw*s,sh*s);ctx.restore()}
@@ -215,7 +218,7 @@ async function finishPartial(loopLast){
   status(loopLast?'Đang ghép các đoạn thật và lặp đoạn cuối cho đủ thời lượng...':'Đang ghép phần chuyển động thật đã có...');
   await finishSegments(part.segments,seconds,part.quality,loopLast?`Đã có ${part.segments.length}/${part.total} đoạn chuyển động thật; phần còn lại lặp đoạn cuối, không phải chuyển động thật toàn bộ.`:`Chỉ xuất ${part.segments.length}/${part.total} đoạn chuyển động thật đã tạo xong.`,loopLast);
   state.partial=null;status('Xong rồi Huy.');toast('Xuất video xong!');
- }catch(e){status(cleanStatus(e.message));toast(cleanStatus(e.message),8000);$('partialActions').hidden=false}
+ }catch(e){showError(e);$('partialActions').hidden=false}
  finally{state.generating=false;$('generateBtn').disabled=false;await wake(false)}
 }
 
@@ -233,7 +236,10 @@ async function generate(){
  if(state.generating)return;
  if(!state.imageBlob){toast('Nhập ảnh trước đã Huy.');$('dropZone').scrollIntoView({behavior:'smooth'});return}
  const command=$('command').value.trim();if(!command){toast('Nhập lệnh tiếng Việt hoặc English trước đã Huy.');$('command').focus();return}
- const token=tokenValue();if(token&&!/^hf_[A-Za-z0-9]{8,}$/.test(token)){toast('HF token không đúng dạng hf_...',6000);return}
+ const token=tokenValue();if(token&&!/^hf_[A-Za-z0-9]{8,}$/.test(token)){setTokenUi('malformed','Token không đúng dạng hf_... Kiểm tra copy thiếu/thừa ký tự rồi bấm Lưu token.');status('HF token sai dạng. Mở mục “HF token FREE” để sửa, hoặc xóa token để thử ẩn danh.');$('tokenDetails').open=true;return}
+ if(token&&$('hfToken').value.trim()&&$('hfToken').value.trim()!==(localStorage.getItem('ha_hf_token')||'')){setTokenUi('unsaved','Token trong ô chưa được lưu. Bấm Lưu token để app kiểm tra và dùng token này.');$('tokenDetails').open=true;status('Token chưa được lưu. Bấm “Lưu token” trong mục HF token FREE, app sẽ tự kiểm tra rồi Huy tạo lại.');return}
+ if(token&&state.tokenState!=='valid'){status('Đang kiểm tra HF token trước khi tạo...');const checked=await checkToken();if(checked&&!checked.valid&&['invalid','forbidden','malformed'].includes(checked.status)){$('tokenDetails').open=true;status('HF token chưa dùng được. Sửa token trong mục “HF token FREE”, hoặc bấm “Tạo bằng Meta AI”.');return}}
+ if(!token)setTokenUi('missing','Chưa lưu token: app dùng quota ẩn danh, dễ hết hơn. Dán token Read rồi bấm Lưu token; app tự kiểm tra.');
  const seconds=Number($('exportDuration').value),quality=Number($('exportQuality').value);state.lastMode='hf';
  state.generating=true;state.abort=new AbortController();$('generateBtn').disabled=true;$('cancelBtn').hidden=false;await wake(true);
  try{
@@ -247,7 +253,7 @@ async function generate(){
    try{
     let approved=false;
     while(!approved){
-     const result=await HF.generateWithFailover({imageBlob:inputImage,filename:`huy-affiliate-doan-${i+1}-9x16.jpg`,prompt,negativePrompt:Core.NEGATIVE_PROMPT,duration:5,token,spaceId:'auto',signal:state.abort.signal,stopAfterGpuError:false,onStatus:m=>status(`Đoạn ${i+1}/${total}: ${cleanStatus(m)}`),onJob:j=>state.jobCancel=j.cancel});
+     const result=await HF.generateWithFailover({imageBlob:inputImage,filename:`huy-affiliate-doan-${i+1}-9x16.jpg`,prompt,negativePrompt:Core.NEGATIVE_PROMPT,duration:5,token,tokenState:state.tokenState,spaceId:'auto',signal:state.abort.signal,stopAfterGpuError:false,onStatus:m=>status(`Đoạn ${i+1}/${total}: ${cleanStatus(m)}`),onJob:j=>state.jobCancel=j.cancel});
      status(`Đoạn ${i+1}/${total} xong. Huy xem mẫu: đạt thì tiếp tục, lệch mặt/đồ/sản phẩm/bối cảnh thì tạo lại đoạn này.`);
      approved=await reviewSegment(result.blob,i,total);
      if(approved)segments.push(result.blob);
@@ -258,7 +264,6 @@ async function generate(){
     state.partial={segments,seconds,quality,total};
     $('partialActions').hidden=false;
     status(`Đoạn ${i+1}/${total} lỗi/hết quota: ${cleanStatus(e.message)} Đã giữ ${segments.length} đoạn thật. Huy chọn xuất phần đã có hoặc lặp đoạn cuối đủ ${seconds} giây.`);
-    toast('Đã giữ các đoạn tạo xong.',7000);
     return;
    }
    if(i<total-1){status(`Đoạn ${i+1}/${total} xong. Đang lấy khung cuối để tạo đoạn ${i+2}/${total}...`);inputImage=await extractLastFrame(segments[i])}
@@ -272,7 +277,7 @@ async function generate(){
    return;
   }
   segments.length=0;status('Xong rồi Huy.');toast('Tạo video xong!');
- }catch(e){status(cleanStatus(e.message));toast(cleanStatus(e.message),8000)}
+ }catch(e){showError(e)}
  finally{state.generating=false;state.abort=null;state.jobCancel=null;$('generateBtn').disabled=false;$('cancelBtn').hidden=true;await wake(false)}
 }
 function download(){if(!state.videoBlob)return;const url=URL.createObjectURL(state.videoBlob),a=document.createElement('a');a.href=url;a.download=state.filename||'huy-affiliate-video.mp4';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000)}
@@ -296,7 +301,7 @@ async function importAndExport(file){
   const ext=out.type.includes('webm')?'webm':'mp4';state.filename=`huy-affiliate-meta-ai-${seconds}s-${out.width}x${out.height}.${ext}`;
   setVideo(out.blob,`Video ${seconds} giây · ${out.width}×${out.height} · 9:16 · ${(out.blob.size/1024/1024).toFixed(1)}MB. Video nhập vào ${out.sourceWidth}×${out.sourceHeight}, khoảng ${out.sourceDuration.toFixed(1)} giây, đã lặp để đủ thời lượng.${exportNote(out)}`);
   status('Xong rồi Huy.');toast('Xuất video xong!');
- }catch(e){status(cleanStatus(e.message));toast(cleanStatus(e.message),8000)}
+ }catch(e){showError(e)}
  finally{state.generating=false;$('generateBtn').disabled=false;await wake(false)}
 }
 function bind(){
@@ -316,14 +321,14 @@ function bind(){
  $('downloadVideo').onclick=download;
  $('fullscreenVideo').onclick=()=>{const v=$('resultVideo');if(v.requestFullscreen)v.requestFullscreen().catch(()=>toast('Safari không mở toàn màn hình được.'));else if(v.webkitEnterFullscreen)v.webkitEnterFullscreen();else toast('Safari không hỗ trợ toàn màn hình cho video này.')};
  $('recreateVideo').onclick=()=>{if(state.lastMode==='import'&&state.lastImportFile)importAndExport(state.lastImportFile);else generate()};$('shareVideo').onclick=()=>share().catch(e=>toast(e.message,6000));
- const checkToken=async()=>{const t=tokenValue();if(!t){$('tokenStatus').textContent='Chưa có token. App vẫn thử nguồn FREE ẩn danh, quota thấp hơn.';return}$('tokenStatus').textContent='Đang kiểm tra token với Hugging Face...';const r=await HF.validateToken(t);$('tokenStatus').textContent=r.valid?`✅ ${r.detail}${r.account?' Tài khoản: '+r.account+'.':''} Token sẽ được gửi kèm khi tạo video.`:`⚠️ ${r.detail}`;return r};
  $('checkToken').onclick=()=>checkToken();
- $('saveToken').onclick=async()=>{const t=$('hfToken').value.trim();if(t&&!/^hf_[A-Za-z0-9]{8,}$/.test(t)){$('tokenStatus').textContent='Token không đúng dạng hf_...';return}if(t)localStorage.setItem('ha_hf_token',t);else localStorage.removeItem('ha_hf_token');if(t)await checkToken();else $('tokenStatus').textContent='Đã xóa token. App sẽ thử ẩn danh, quota thấp hơn.'};
+ $('saveToken').onclick=async()=>{const t=$('hfToken').value.trim();if(t&&!/^hf_[A-Za-z0-9]{8,}$/.test(t)){setTokenUi('malformed','Token không đúng dạng hf_... Kiểm tra copy thiếu/thừa ký tự.');return}if(t)localStorage.setItem('ha_hf_token',t);else localStorage.removeItem('ha_hf_token');if(t){setTokenUi('unchecked','Đã lưu token trên iPhone. Đang kiểm tra...');await checkToken()}else setTokenUi('missing','Đã xóa token. App sẽ thử ẩn danh, quota thấp hơn.')};
+ $('hfToken').addEventListener('input',()=>{const saved=localStorage.getItem('ha_hf_token')||'',cur=$('hfToken').value.trim();if(cur!==saved)setTokenUi(cur?'unsaved':'missing',cur?'Token trong ô chưa được lưu. Bấm Lưu token để app kiểm tra và dùng token này.':'Chưa lưu token: app dùng quota ẩn danh, dễ hết hơn.')});
  $('command').addEventListener('input',()=>saveDraft());
  const updateDurationHint=()=>{const sec=Number($('exportDuration').value),n=segmentCount(sec);$('durationHint').textContent=n>1?`${sec} giây = ${n} đoạn chuyển động thật nối tiếp, tốn khoảng ${n} lượt/quota FREE và lâu hơn.`:'5 giây đầu là một đoạn chuyển động thật.';saveDraft()};
  $('exportDuration').addEventListener('change',updateDurationHint);updateDurationHint();
  $('exportPartial').onclick=()=>finishPartial(false);$('loopPartial').onclick=()=>finishPartial(true);$('approveSegment').onclick=()=>state.segmentReview?.approve();$('regenSegment').onclick=()=>state.segmentReview?.regen();restoreDraft().then(()=>updateQualityHint());
- const saved=localStorage.getItem('ha_hf_token');if(saved){$('hfToken').value=saved;$('tokenStatus').textContent='Đã có token lưu trên iPhone này.'}
+ const saved=localStorage.getItem('ha_hf_token');if(saved){$('hfToken').value=saved;setTokenUi('unchecked','Đã có token lưu trên iPhone nhưng chưa kiểm tra trong lần mở app này. Bấm “Kiểm tra kết nối”, hoặc bấm Tạo video để app tự kiểm tra trước.')}else setTokenUi('missing','Chưa lưu token: app dùng quota ẩn danh, dễ hết hơn. Dán token Read rồi bấm Lưu token; app tự kiểm tra.')
  if('serviceWorker'in navigator&&location.protocol==='https:'){let refreshed=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(refreshed||state.generating||sessionStorage.getItem('ha_sw_reloaded'))return;refreshed=true;sessionStorage.setItem('ha_sw_reloaded','1');location.reload()});navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{})}
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&state.generating)wake(true)});
 }

@@ -168,7 +168,7 @@
     const kind=classifyError(err); let raw=String((err&&err.message)||err||''); try{const parsed=JSON.parse(raw); raw=parsed.error||parsed.message||parsed.detail||raw;}catch{} raw=raw.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').slice(0,180);
     const label=space?.label||space?.id||'Hugging Face';
     if(kind==='guardrail')return new Error(`${label} chặn nhầm nội dung. App tự thử nguồn FREE khác với lệnh an toàn hơn.`);
-    if(kind==='quota')return new Error(`${label}: đã hết token hôm nay (hết quota ZeroGPU).`);
+    if(kind==='quota'){const e=new Error(`${label}: đã hết token hôm nay (hết quota ZeroGPU).`);e.kind='quota';e.code='HF_QUOTA';return e;}
     if(kind==='no-gpu')return new Error(`${label}: đã hết token hôm nay / không có GPU trống lúc này.`);
     if(kind==='auth')return new Error('HF token sai, hết hạn hoặc đã bị thu hồi. Tạo token Read mới rồi dán lại trong app.');
     if(kind==='forbidden')return new Error(`${label} từ chối phiên này (403). App thử nguồn FREE khác; nếu token vừa tạo, kiểm tra token loại Read.`);
@@ -305,14 +305,23 @@
       return{status:'unknown',valid:false,detail:`Chưa xác thực được token: HTTP ${res.status}.`};
     }catch{return{status:'network',valid:false,detail:'Không nối được Hugging Face để kiểm tra token.'};}
   }
-  async function generateWithFailover({imageBlob,filename,prompt,negativePrompt,duration=5,token='',spaceId='auto',signal,onStatus,onJob,stopAfterGpuError=false,fetchImpl=null}){
+  function quotaCircuitError(tokenState='unchecked',count=3){
+    let message;
+    if(tokenState==='missing')message='Chưa lưu HF token và quota ẩn danh hôm nay đã hết. Mở mục “HF token FREE” → dán token Read → bấm Lưu token (app tự kiểm tra), rồi tạo lại. Hoặc bấm “Tạo bằng Meta AI” / chờ quota reset.';
+    else if(tokenState==='valid')message='Token HF hợp lệ nhưng quota ZeroGPU của tài khoản hôm nay đã hết. App đã dừng sớm, không thử hết các nguồn. Bấm “Tạo bằng Meta AI” hoặc chờ quota reset rồi tạo lại.';
+    else if(tokenState==='invalid'||tokenState==='forbidden'||tokenState==='malformed')message='HF token chưa dùng được và các nguồn FREE đều báo hết quota. Mở mục “HF token FREE” → kiểm tra/tạo token Read mới → bấm Lưu token. Hoặc bấm “Tạo bằng Meta AI” / chờ quota reset.';
+    else message='Các nguồn FREE cùng báo hết quota ZeroGPU. Token đã lưu nhưng chưa được xác nhận trong lần mở app này: mở mục “HF token FREE” → bấm “Kiểm tra kết nối”. Nếu báo hợp lệ mà vẫn hết quota thì chờ quota reset hoặc bấm “Tạo bằng Meta AI”.';
+    const e=new Error(message);e.kind='quota';e.code='HF_QUOTA_CIRCUIT';e.quotaCount=count;e.tokenState=tokenState;e.showToast=false;return e;
+  }
+  async function generateWithFailover({imageBlob,filename,prompt,negativePrompt,duration=5,token='',tokenState='',spaceId='auto',signal,onStatus,onJob,stopAfterGpuError=false,fetchImpl=null,clientFactory=null,quotaLimit=3}){
     const chain=spaceId==='auto'?SPACES:[...SPACES.filter(s=>s.id===spaceId),...SPACES.filter(s=>s.id!==spaceId)];
-    let last=null;
+    const effectiveTokenState=tokenState||(String(token||'').trim()?'unchecked':'missing');
+    let last=null,quotaCount=0;
     for(let i=0;i<chain.length;i++){
       const space=chain[i]; let stage='pre-gpu';
       try{
         onStatus&&onStatus(`Đang thử nguồn FREE ${i+1}/${chain.length}: ${space.label}`);
-        const client=new Client(space,token,fetchImpl);
+        const client=clientFactory?clientFactory(space,token,fetchImpl):new Client(space,token,fetchImpl);
         try{return await client.generate({imageBlob,filename,prompt,negativePrompt,duration,signal,onStatus,onJob,onStage:s=>{stage=s;}});}
         catch(e1){
           const k1=classifyError(e1);
@@ -322,13 +331,19 @@
           return await client.generate({imageBlob,filename,prompt,negativePrompt,duration:Math.min(duration,3.5),signal,onStatus,onJob,profile:{steps:4,width:480,height:832},onStage:s=>{stage=s;}});
         }
       }catch(e){
-        last=e; const kind=classifyError(e);
+        last=e; const kind=e.kind||classifyError(e);
         if(signal&&signal.aborted)throw e;
         if(kind==='auth')throw e;
+        if(kind==='quota'){
+          quotaCount++;
+          if(quotaCount>=Math.max(1,quotaLimit))throw quotaCircuitError(effectiveTokenState,quotaCount);
+          onStatus&&onStatus(`Nguồn ${i+1} báo hết quota ZeroGPU (${quotaCount}/${quotaLimit} nguồn xác nhận). App thử nguồn khác để chắc chắn không phải lỗi riêng của một Space...`);
+          continue;
+        }
         onStatus&&onStatus(e.message+(i<chain.length-1?' Đang tự chuyển nguồn FREE khác, không mất tiến độ...':''));
       }
     }
     throw last||new Error('Tất cả nguồn FREE đều chưa tạo được video. Thử lại sau hoặc gửi gói sang PC.');
   }
-  return {SPACES,spaceBaseUrl,pickDependency,bestPortraitChoice,buildArgs,findVideoOutput,classifyError,friendly,Client,validateToken,generateWithFailover};
+  return {SPACES,spaceBaseUrl,pickDependency,bestPortraitChoice,buildArgs,findVideoOutput,classifyError,friendly,quotaCircuitError,Client,validateToken,generateWithFailover};
 });

@@ -34,10 +34,10 @@
 <p class="hint">Meta AI: app copy lệnh tiếng Anh + lưu ảnh 9:16 rồi mở meta.ai. Huy tải ảnh lên, dán lệnh, bấm Animate.</p>
 <input id="videoInput" type="file" accept="video/*" hidden>
 <button id="importVideo" class="secondary wide" type="button">⬆️ Nhập video Meta AI để xuất 10–20s</button>
-<details><summary>HF token FREE</summary>
+<details id="tokenDetails"><summary id="tokenSummary">HF token FREE · Chưa lưu</summary>
 <input id="hfToken" type="password" autocomplete="off" placeholder="hf_...">
 <div class="grid"><button id="saveToken" class="secondary" type="button">Lưu token</button><button id="checkToken" class="secondary" type="button">Kiểm tra kết nối</button><a class="secondary link" href="https://huggingface.co/settings/tokens" target="_blank" rel="noopener">Tạo token Read</a></div>
-<p id="tokenStatus" class="hint">Token chỉ lưu trên iPhone này.</p></details>
+<p id="tokenStatus" class="hint">Chưa lưu token: app dùng quota ẩn danh, dễ hết hơn. Dán token Read rồi bấm Lưu token; app tự kiểm tra. Token chỉ lưu trên iPhone này.</p></details>
 </section>
 <section id="segmentCard" class="card" hidden>
 <label class="label" id="segmentTitle">Xem mẫu đoạn</label>
