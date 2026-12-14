@@ -6,10 +6,10 @@
 })(typeof self !== 'undefined' ? self : globalThis, function () {
   const SPACES = [
     {id:'r3gm/wan2-2-fp8da-aoti-preview', label:'Wan2.2 nhanh — r3gm', quality:'Ưu tiên chất lượng/chuyển động'},
-    {id:'Saravutw/WAN2.2_I2V_LIGHTNING_4-8step_custom', label:'Wan2.2 Lightning — Saravutw', quality:'Nhanh, dự phòng tốt'},
-    {id:'zerogpu-aoti/wan2-2-fp8da-aoti-faster', label:'Wan2.2 — zerogpu-aoti', quality:'Dự phòng Wan2.2'},
     {id:'Lightricks/ltx-video-distilled', label:'LTX-Video distilled — Lightricks', quality:'Dự phòng LTX'},
-    {id:'Lightricks/LTX-2.5', label:'LTX-2.5 — Lightricks', quality:'Dự phòng cuối, kiểm tra điều khoản trước khi dùng thương mại'}
+    {id:'Lightricks/LTX-2.5', label:'LTX-2.5 — Lightricks', quality:'Dự phòng LTX'},
+    {id:'Saravutw/WAN2.2_I2V_LIGHTNING_4-8step_custom', label:'Wan2.2 Lightning — Saravutw', quality:'Dự phòng Wan2.2'},
+    {id:'zerogpu-aoti/wan2-2-fp8da-aoti-faster', label:'Wan2.2 — zerogpu-aoti', quality:'Dự phòng cuối'}
   ];
   function spaceBaseUrl(id){
     if(!/^[\w.-]+\/[\w.-]+$/.test(String(id||''))) throw new Error('Tên Space chưa đúng.');
@@ -49,7 +49,7 @@
     },0);
     return list.sort((a,b)=>score(b)-score(a))[0]?.value;
   }
-  function buildArgs({config,info,fileData,prompt,negativePrompt,duration=5,seed=null}){
+  function buildArgs({config,info,fileData,prompt,negativePrompt,duration=5,seed=null,profile=null}){
     const dep=pickDependency(config,info), comps=componentMap(config);
     const eps=(info&&info.named_endpoints)||{};
     const key=Object.keys(eps).find(k=>k.replace(/^\//,'')===dep.api_name)||'/generate_video';
@@ -68,10 +68,10 @@
       if(/\bseed\b/.test(label)) return clamp(chosenSeed,props);
       if(/duration|seconds|length/.test(label)) return clamp(duration,props);
       if(/guidance|cfg/.test(label)) return clamp(1,props);
-      if(/steps|step/.test(label)) return clamp(8,props);
+      if(/steps|step/.test(label)) return clamp(profile?.steps??8,props);
       if(/fps|fluidity|frame rate/.test(label)) return clamp(Math.max(Number(fallback)||0,24),props);
-      if(/width/.test(label)) return clamp(720,props);
-      if(/height/.test(label)) return clamp(1280,props);
+      if(/width/.test(label)) return clamp(profile?.width??720,props);
+      if(/height/.test(label)) return clamp(profile?.height??1280,props);
       if((type.includes('dropdown')||type.includes('radio'))&&/resolution|aspect|ratio|orientation|quality|size/.test(label)) return bestPortraitChoice(props.choices||[])??fallback;
       if(type.includes('checkbox')) return fallback!==undefined&&fallback!==null?fallback:false;
       if(type.includes('dropdown')||type.includes('radio')){
@@ -106,7 +106,8 @@
     if(/401|invalid token|token.*(invalid|expired|revoked)/.test(raw))return'auth';
     if(/403|unauthorized|forbidden/.test(raw))return'forbidden';
     if(/503|sleeping|building|starting|paused|runtime/.test(raw))return'sleeping';
-    if(/schema|endpoint|fn_index/.test(raw))return'schema';
+    if(/schema|endpoint|fn_index|404|not found/.test(raw))return'schema';
+    if(/cuda out of memory|out of memory|oom|too large|payload|413|dimension/.test(raw))return'too-large';
     if(/abort|cancel|terminated/.test(raw))return'cancel';
     if(/failed to fetch|network|cors|load failed|timeout|timed out/.test(raw))return'network';
     return'other';
@@ -122,7 +123,8 @@
     if(kind==='sleeping')return new Error(`${label} đang ngủ/khởi động hoặc tạm lỗi (503).`);
     if(kind==='schema')return new Error(`${label} có thể đã đổi schema API.`);
     if(kind==='network')return new Error(`${label}: mạng/CORS/kết nối bị gián đoạn. Kiểm tra Wi-Fi/4G rồi thử lại.`);
-    if(kind==='cancel')return new Error('Đã hủy tạo video.');
+    if(kind==='cancel')return new Error(`${label} tự hủy lượt này. App thử nguồn FREE khác.`);
+    if(kind==='too-large')return new Error(`${label} từ chối kích thước/cấu hình này. App thử cấu hình nhẹ hơn hoặc nguồn FREE khác.`);
     return new Error(`${label}: ${raw||'lỗi chưa rõ'}`);
   }
   class Client{
@@ -147,7 +149,8 @@
       if(blob.size>15*1024*1024)throw new Error('Ảnh trên 15MB, hãy chọn ảnh nhỏ hơn.');
       const form=new FormData(); form.append('files',blob,filename||'huy-affiliate-9x16.jpg');
       const uploadId=Math.random().toString(16).slice(2)+Date.now().toString(16);
-      const data=await this.json(`${this.base}${this.apiPrefix}/upload?upload_id=${uploadId}`,{method:'POST',body:form,signal,headers:{Accept:'application/json'}});
+      let data;try{data=await this.json(`${this.base}${this.apiPrefix}/upload?upload_id=${uploadId}`,{method:'POST',body:form,signal,headers:{Accept:'application/json'}});}
+      catch(e){if(signal?.aborted)throw e;await new Promise(r=>setTimeout(r,800));const form2=new FormData();form2.append('files',blob,filename||'huy-affiliate-9x16.jpg');data=await this.json(`${this.base}${this.apiPrefix}/upload?upload_id=${uploadId}r`,{method:'POST',body:form2,signal,headers:{Accept:'application/json'}});}
       const path=Array.isArray(data)?data[0]:(data.path||data[0]);
       if(!path)throw new Error('schema: Space không trả đường dẫn ảnh đã tải lên.');
       return {path,orig_name:filename||'huy-affiliate-9x16.jpg',mime_type:blob.type||'image/jpeg',meta:{_type:'gradio.FileData'}};
@@ -202,12 +205,12 @@
       if(!output)throw new Error('Space đóng kết nối nhưng không trả video. Thử lại hoặc đổi nguồn FREE.');
       return output;
     }
-    async generate({imageBlob,filename,prompt,negativePrompt,duration=5,signal,onStatus,onStage,onJob}){
+    async generate({imageBlob,filename,prompt,negativePrompt,duration=5,signal,onStatus,onStage,onJob,profile=null}){
       try{
         if(!this.config)await this.loadSchema(signal);
         onStatus&&onStatus(`Đang tải ảnh 9:16 lên ${this.space.label}...`);
         const fileData=await this.upload(imageBlob,filename,signal);
-        const {args,dep}=buildArgs({config:this.config,info:this.info,fileData,prompt,negativePrompt,duration});
+        const {args,dep}=buildArgs({config:this.config,info:this.info,fileData,prompt,negativePrompt,duration,profile});
         const output=await this.runQueue(dep,args,{signal,onStatus,onStage,onJob});
         const videoUrl=findVideoOutput(output,this.base,this.apiPrefix);
         if(!videoUrl)throw new Error('schema: Space trả kết quả nhưng không tìm thấy MP4.');
@@ -256,10 +259,17 @@
       try{
         onStatus&&onStatus(`Đang thử nguồn FREE ${i+1}/${chain.length}: ${space.label}`);
         const client=new Client(space,token,fetchImpl);
-        return await client.generate({imageBlob,filename,prompt,negativePrompt,duration,signal,onStatus,onJob,onStage:s=>{stage=s;}});
+        try{return await client.generate({imageBlob,filename,prompt,negativePrompt,duration,signal,onStatus,onJob,onStage:s=>{stage=s;}});}
+        catch(e1){
+          const k1=classifyError(e1);
+          if(signal?.aborted||stage==='gpu'||!['schema','network','too-large','other'].includes(k1))throw e1;
+          onStatus&&onStatus(`${space.label} chưa nhận cấu hình thường, app thử lại nhẹ hơn (ít steps, khung nhỏ hơn)...`);
+          stage='pre-gpu';
+          return await client.generate({imageBlob,filename,prompt,negativePrompt,duration:Math.min(duration,3.5),signal,onStatus,onJob,profile:{steps:4,width:480,height:832},onStage:s=>{stage=s;}});
+        }
       }catch(e){
         last=e; const kind=classifyError(e);
-        if(kind==='cancel'||(signal&&signal.aborted))throw e;
+        if(signal&&signal.aborted)throw e;
         if(kind==='auth')throw e;
         onStatus&&onStatus(e.message+(i<chain.length-1?' Đang tự chuyển nguồn FREE khác, không mất tiến độ...':''));
       }
