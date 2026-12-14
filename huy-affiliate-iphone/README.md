@@ -74,7 +74,7 @@ CORS của các Space đã được kiểm tra có phản chiếu Origin và cho
 
 - Không phải app native/App Store, không sideload.
 - Không tự kết nối TikTok Shop, không tự đăng/ghim sản phẩm vì chưa có khóa API chính thức.
-- Clip AI thường khoảng 3,5–5 giây. Độ phân giải/chất lượng thật do Space FREE trả về; app giữ ảnh đầu vào tối đa khung 2160×3840 khi gửi nguồn nếu Space nhận. Chất lượng xuất có 720×1280, 1080×1920 và **4K · 2160×3840 · 9:16**; nếu clip nguồn thấp hơn 4K thì đây chỉ là phóng/nâng nét, không tạo thêm chi tiết thật, file lớn và chậm hơn. Nếu Safari không ghi được 2160×3840, app báo rõ và tự fallback 1080×1920.
+- Thời lượng 10/12/15/18/20 giây được tạo bằng 2/3/3/4/4 đoạn chuyển động thật nối tiếp; đoạn sau dùng khung cuối đoạn trước, Huy xem mẫu và bấm Đạt hoặc Tạo lại từng đoạn trước khi ghép. Tạo dài tốn nhiều lượt/quota FREE và lâu hơn. Nếu đoạn sau lỗi, app giữ đoạn đã xong để xuất phần đã có hoặc lặp đoạn cuối đủ thời lượng (ghi rõ phần lặp). Độ phân giải/chất lượng thật do Space FREE trả về; ảnh gửi nguồn tối đa 1080×1920 để tránh crash bộ nhớ iOS. Chất lượng xuất có 720×1280, 1080×1920 và **4K 2160×3840**; trên iPhone/iPad, app tự xuất 1080×1920 thay vì cấp phát canvas 4K làm Safari sập trang. Ảnh/lệnh được khôi phục sau reload.
 - Bản dựng 15 giây trên iPhone là lặp clip + hook/giá/CTA, không có giọng đọc. Muốn giọng AI, phụ đề và mix nhạc đầy đủ thì gửi gói sang PC.
 - Nguồn FREE có quota/hàng đợi, có thể hết token hôm nay. App không có nguồn trả phí.
 - Kiểm tra điều khoản từng Space/model trước khi dùng thương mại, nhất là LTX-2.5.
