@@ -100,6 +100,7 @@
   }
   function classifyError(err){
     const raw=String((err&&err.message)||err||'').toLowerCase();
+    if(/guardrail|sensitive or explicit|explicit content|content.*blocked|blocked.*content|nsfw|safety filter/.test(raw))return'guardrail';
     if(/quota|runs limit|exceeded.*gpu|gpu.*exceeded|zerogpu.*limit|đã hết token/.test(raw))return'quota';
     if(/no gpu|gpu.*not available/.test(raw))return'no-gpu';
     if(/401|invalid token|token.*(invalid|expired|revoked)/.test(raw))return'auth';
@@ -111,8 +112,9 @@
     return'other';
   }
   function friendly(err,space){
-    const kind=classifyError(err), raw=String((err&&err.message)||err||'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').slice(0,220);
+    const kind=classifyError(err); let raw=String((err&&err.message)||err||''); try{const parsed=JSON.parse(raw); raw=parsed.error||parsed.message||parsed.detail||raw;}catch{} raw=raw.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').slice(0,180);
     const label=space?.label||space?.id||'Hugging Face';
+    if(kind==='guardrail')return new Error(`${label} chặn nhầm nội dung. App tự thử nguồn FREE khác với lệnh an toàn hơn.`);
     if(kind==='quota')return new Error(`${label}: đã hết token hôm nay (hết quota ZeroGPU).`);
     if(kind==='no-gpu')return new Error(`${label}: đã hết token hôm nay / không có GPU trống lúc này.`);
     if(kind==='auth')return new Error('HF token sai, hết hạn hoặc đã bị thu hồi. Tạo token Read mới rồi dán lại trong app.');
@@ -246,7 +248,7 @@
       return{status:'unknown',valid:false,detail:`Chưa xác thực được token: HTTP ${res.status}.`};
     }catch{return{status:'network',valid:false,detail:'Không nối được Hugging Face để kiểm tra token.'};}
   }
-  async function generateWithFailover({imageBlob,filename,prompt,negativePrompt,duration=5,token='',spaceId='auto',signal,onStatus,onJob,stopAfterGpuError=true,fetchImpl=null}){
+  async function generateWithFailover({imageBlob,filename,prompt,negativePrompt,duration=5,token='',spaceId='auto',signal,onStatus,onJob,stopAfterGpuError=false,fetchImpl=null}){
     const chain=spaceId==='auto'?SPACES:[...SPACES.filter(s=>s.id===spaceId),...SPACES.filter(s=>s.id!==spaceId)];
     let last=null;
     for(let i=0;i<chain.length;i++){
@@ -260,9 +262,6 @@
         if(kind==='cancel'||(signal&&signal.aborted))throw e;
         if(kind==='auth')throw e;
         onStatus&&onStatus(e.message+(i<chain.length-1?' Đang tự chuyển nguồn FREE khác, không mất tiến độ...':''));
-        if(stage==='gpu'&&stopAfterGpuError){
-          throw new Error(e.message+' GPU đã chạy nên app dừng để tránh tốn thêm quota. Bấm tạo lại nếu muốn thử nguồn khác.');
-        }
       }
     }
     throw last||new Error('Tất cả nguồn FREE đều chưa tạo được video. Thử lại sau hoặc gửi gói sang PC.');

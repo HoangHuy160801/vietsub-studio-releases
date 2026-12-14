@@ -1,220 +1,45 @@
 <!doctype html>
-<html lang="vi">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#120d24">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Huy Affiliate">
-  <meta name="description" content="Huy Affiliate Studio cho iPhone: bỏ ảnh, nhập lệnh tiếng Việt, tạo video 9:16 và gói đăng bài.">
-  <title>Huy Affiliate Studio — iPhone</title>
-  <link rel="manifest" href="manifest.webmanifest">
-  <link rel="apple-touch-icon" href="icons/icon-180.png">
-  <link rel="icon" href="icons/icon-192.png">
-  <link rel="stylesheet" href="styles.css">
-  <script defer src="core.js"></script>
-  <script defer src="hf.js"></script>
-  <script defer src="app.js"></script>
-</head>
-<body>
-  <div id="splash" aria-hidden="true">
-    <img src="icons/icon-192.png" alt="">
-    <strong>Chào mừng đến với<br>Huy Affiliate Studio</strong>
-    <span>Bản iPhone · Bỏ ảnh → nhập lệnh → tạo video</span>
-  </div>
-
-  <header class="topbar">
-    <div class="brand">
-      <img src="icons/icon-192.png" alt="Logo Huy Affiliate Studio">
-      <div><strong>Huy Affiliate Studio</strong><span>iPhone 15 Pro Max · FREE</span></div>
-    </div>
-    <button id="installBtn" class="pill" type="button">＋ Màn hình chính</button>
-  </header>
-
-  <nav class="quicknav" aria-label="Đi nhanh">
-    <a href="#create">🎬 Tạo video</a><a href="#product">🛍️ Sản phẩm</a><a href="#result">▶️ Kết quả</a><a href="#projects">🗂️ Project</a><a href="#settings">⚙️ Cài đặt</a>
-  </nav>
-
-  <main>
-    <section class="hero">
-      <p class="eyebrow">LUỒNG CHÍNH SIÊU DỄ</p>
-      <h1>Bỏ ảnh vào.<br>Nhập lệnh.<br>Tạo video 9:16.</h1>
-      <p>Ảnh mẫu đã mặc/cầm đúng sản phẩm là chắc ăn nhất. App tự đổi lệnh tiếng Việt thành prompt tiếng Anh, giữ mặt và sản phẩm, ưu tiên nguồn FREE nét nhất.</p>
-      <div class="badges"><span>1080×1920 khi xuất gói</span><span>Không logo app</span><span>Token lưu trên máy</span></div>
-    </section>
-
-    <section id="create" class="card">
-      <div class="section-head"><span class="step">1</span><div><h2>Ảnh khung đầu</h2><p>Chọn, kéo thả hoặc dán ảnh nhân vật đã mặc/cầm sản phẩm.</p></div></div>
-      <div id="dropZone" class="dropzone" tabindex="0" role="button" aria-label="Chọn ảnh khung đầu">
-        <input id="imageInput" type="file" accept="image/*" hidden>
-        <div id="dropEmpty">
-          <div class="drop-icon">🖼️</div>
-          <strong>Chạm để chọn ảnh</strong>
-          <span>hoặc kéo thả / dán ảnh vào đây</span>
-          <small>Ảnh dọc rõ mặt, rõ sản phẩm cho kết quả tốt nhất</small>
-        </div>
-        <img id="imagePreview" alt="Ảnh khung đầu 9:16" hidden>
-        <span id="frameBadge" class="frame-badge" hidden>9:16</span>
-      </div>
-      <div class="grid2">
-        <button id="chooseImage" class="btn secondary" type="button">📷 Chọn ảnh</button>
-        <button id="pasteImage" class="btn secondary" type="button">📋 Dán ảnh</button>
-      </div>
-      <label class="field">Cách đưa ảnh về 9:16
-        <select id="imageFit">
-          <option value="fill">Lấp đầy 9:16 — cắt mép, nét và đầy khung</option>
-          <option value="contain">Giữ trọn ảnh — nền mờ, không mất sản phẩm</option>
-        </select>
-      </label>
-      <p id="imageInfo" class="hint">Chưa có ảnh. App sẽ chuẩn bị ảnh 1080×1920 JPEG chất lượng cao để gửi tạo video.</p>
-      <button id="removeImage" class="text-btn danger" type="button" hidden>Xóa ảnh này</button>
-    </section>
-
-    <section class="card">
-      <div class="section-head"><span class="step">2</span><div><h2>Nhập lệnh tiếng Việt</h2><p>Nói rõ nhân vật làm gì, sản phẩm phải hiện ra sao.</p></div></div>
-      <div id="templates" class="chips" aria-label="Mẫu hành động"></div>
-      <label class="field">Lệnh tạo video
-        <textarea id="command" rows="4" placeholder="Ví dụ: Nhân vật cầm điện thoại trước gương, xoay nhẹ, chỉnh áo dài, cười và khoe rõ sản phẩm"></textarea>
-      </label>
-      <details class="details">
-        <summary>Xem / sửa prompt tiếng Anh tự tạo</summary>
-        <label class="field">Prompt gửi AI
-          <textarea id="prompt" rows="7"></textarea>
-        </label>
-        <label class="field">Negative prompt — điều cấm
-          <textarea id="negative" rows="4"></textarea>
-        </label>
-        <button id="rebuildPrompt" class="btn secondary" type="button">↻ Tạo lại prompt từ lệnh</button>
-      </details>
-      <div class="grid2">
-        <label class="field">Độ dài clip AI
-          <select id="duration"><option value="5" selected>5 giây — đẹp nhất</option><option value="3.5">3,5 giây — tiết kiệm quota</option></select>
-        </label>
-        <label class="field">Nguồn FREE
-          <select id="spaceSelect"><option value="auto">Tự động — hết token tự chuyển nguồn</option></select>
-        </label>
-      </div>
-      <label class="check"><input id="stopAfterGpu" type="checkbox" checked> GPU đã chạy mà lỗi thì dừng để tránh tốn thêm quota</label>
-      <button id="generateBtn" class="btn primary big" type="button">✨ Tạo video chuyển động thật</button>
-      <button id="cancelBtn" class="btn danger-outline" type="button" hidden>⏹ Hủy tạo video</button>
-      <div id="progressBox" class="progress" hidden>
-        <div class="spinner"></div><p id="progressText">Đang chuẩn bị...</p>
-      </div>
-      <div id="log" class="log" aria-live="polite"></div>
-      <p class="hint">Tạo trực tiếp bằng Hugging Face Space FREE từ Safari/PWA nếu CORS và quota cho phép. Ảnh + prompt được gửi tới Space đã chọn; token chỉ gửi tới Hugging Face và lưu local trên iPhone.</p>
-    </section>
-
-    <section id="product" class="card">
-      <div class="section-head"><span class="step">3</span><div><h2>Sản phẩm & nội dung bán hàng</h2><p>App tự viết hook, kịch bản, CTA, caption và hashtag.</p></div></div>
-      <label class="field">Tên sản phẩm<input id="productName" autocomplete="off" placeholder="Ví dụ: Áo dài Tết đỏ thêu hoa"></label>
-      <div class="grid2">
-        <label class="field">Giá<input id="price" inputmode="numeric" placeholder="299000"></label>
-        <label class="field">Hoa hồng / đơn<input id="commission" inputmode="numeric" placeholder="30000"></label>
-      </div>
-      <label class="field">Chi tiết thật của sản phẩm
-        <textarea id="details" rows="3" placeholder="Chất liệu, form, màu, size, điểm nổi bật thật. Không cần dán chữ rác từ sàn."></textarea>
-      </label>
-      <label class="field">Ngành hàng
-        <select id="category">
-          <option value="auto">Tự nhận dạng</option><option value="fashion-women">Thời trang nữ / áo dài</option>
-          <option value="fashion-men">Thời trang nam</option><option value="fashion">Thời trang khác</option>
-          <option value="personal-care">Chăm sóc cá nhân</option><option value="home">Gia dụng</option>
-          <option value="pc-setup">Góc máy tính / setup PC</option><option value="tet-gift">Quà Tết</option><option value="other">Khác</option>
-        </select>
-      </label>
-      <button id="contentBtn" class="btn secondary" type="button">✍️ Tự viết hook + kịch bản</button>
-      <div id="hooks" class="hooks"></div>
-      <label class="field">Hook đang chọn<input id="hook"></label>
-      <label class="field">Kịch bản giọng đọc<textarea id="script" rows="5"></textarea></label>
-      <label class="field">CTA cuối video<input id="cta"></label>
-      <label class="field">Caption<textarea id="caption" rows="6"></textarea></label>
-      <label class="field">Hashtag<input id="hashtags"></label>
-      <div class="grid2">
-        <button id="copyCaption" class="btn secondary" type="button">📋 Copy caption</button>
-        <button id="copyScript" class="btn secondary" type="button">📋 Copy kịch bản</button>
-      </div>
-      <p class="hint">Kiểm tra lại giá/hoa hồng trong TikTok trước khi đăng. Không nói đã dùng thử nếu chưa dùng; bật nhãn AI + tiếp thị liên kết và ghim đúng sản phẩm.</p>
-    </section>
-
-    <section id="result" class="card">
-      <div class="section-head"><span class="step">4</span><div><h2>Kết quả & gói đăng bài</h2><p>Xem clip, dựng bản 15 giây nếu Safari hỗ trợ, hoặc gửi gói sang PC.</p></div></div>
-      <div class="video-shell">
-        <video id="resultVideo" controls playsinline loop preload="metadata" hidden></video>
-        <div id="videoEmpty">🎬<strong>Chưa có video</strong><span>Clip AI 9:16 sẽ hiện ở đây</span></div>
-      </div>
-      <p id="videoInfo" class="hint">Chưa tạo clip. Chất lượng/độ phân giải thật phụ thuộc Space FREE và quota.</p>
-      <div class="grid2">
-        <button id="downloadVideo" class="btn secondary" type="button" disabled>⬇️ Tải clip AI</button>
-        <button id="shareVideo" class="btn secondary" type="button" disabled>↗️ Chia sẻ clip</button>
-      </div>
-      <button id="renderFinal" class="btn secondary" type="button" disabled>🎞️ Dựng bản đăng 15s trên iPhone</button>
-      <p class="hint">Bản dựng trên iPhone lặp clip, chèn hook đầu + giá/CTA cuối + nhãn AI, không có giọng đọc. Muốn giọng AI/phụ đề/mix nhạc chắc ăn thì xuất gói sang PC.</p>
-      <video id="finalVideo" controls playsinline loop preload="metadata" hidden></video>
-      <div class="grid2">
-        <button id="downloadFinal" class="btn secondary" type="button" disabled>⬇️ Tải bản 15s</button>
-        <button id="shareFinal" class="btn secondary" type="button" disabled>↗️ Chia sẻ bản 15s</button>
-      </div>
-      <button id="exportPackage" class="btn primary" type="button">📦 Xuất gói đăng bài / gửi PC</button>
-      <div class="grid2">
-        <button id="sharePackage" class="btn secondary" type="button">↗️ Chia sẻ gói ZIP</button>
-        <button id="exportPrompt" class="btn secondary" type="button">⬇️ Tải prompt</button>
-      </div>
-      <p class="hint">Gói ZIP gồm ảnh 9:16, prompt, sản phẩm, hook, kịch bản, CTA, caption, hashtag, checklist và video nếu đã tạo.</p>
-    </section>
-
-    <section id="projects" class="card">
-      <div class="section-head"><span class="step">5</span><div><h2>Project trên iPhone</h2><p>Lưu ảnh, lệnh, nội dung và video ngay trên máy.</p></div></div>
-      <label class="field">Tên project<input id="projectName" placeholder="Ví dụ: Áo dài đỏ — mirror selfie"></label>
-      <button id="saveProject" class="btn secondary" type="button">💾 Lưu project</button>
-      <div id="projectList" class="project-list"></div>
-      <p id="storageInfo" class="hint"></p>
-      <button id="persistStorage" class="text-btn" type="button">Xin Safari giữ dữ liệu lâu hơn</button>
-    </section>
-
-    <section id="settings" class="card">
-      <div class="section-head"><span class="step">6</span><div><h2>Hugging Face & kết nối PC</h2><p>Chỉ nguồn FREE. Không có nguồn trả phí trong app.</p></div></div>
-      <label class="field">HF token Read — chỉ lưu trên iPhone này
-        <input id="hfToken" type="password" autocomplete="off" placeholder="hf_...">
-      </label>
-      <label class="check"><input id="rememberToken" type="checkbox" checked> Nhớ token trên máy này</label>
-      <div class="grid2">
-        <button id="saveToken" class="btn secondary" type="button">🔐 Lưu token</button>
-        <button id="checkToken" class="btn secondary" type="button">🔎 Kiểm tra token</button>
-      </div>
-      <div class="grid2">
-        <a class="btn secondary link-btn" href="https://huggingface.co/settings/tokens" target="_blank" rel="noopener">🌐 Tạo token Read</a>
-        <button id="clearToken" class="btn danger-outline" type="button">Xóa token</button>
-      </div>
-      <p id="tokenStatus" class="hint">Chưa kiểm tra token. Token local không được mã hóa như app native; khóa iPhone và không chia sẻ token.</p>
-
-      <hr>
-      <h3>Gửi gói sang PC cùng Wi-Fi</h3>
-      <p class="hint">Chạy <code>node pc-receiver.mjs</code> trong thư mục app trên PC, nhập địa chỉ + mã ghép nối hiện trên PC. Nếu bản iPhone đang mở qua HTTPS, Safari có thể chặn gửi tới địa chỉ PC HTTP; khi đó mở bản LAN từ PC hoặc chia sẻ ZIP qua AirDrop/Files.</p>
-      <label class="field">Địa chỉ PC<input id="pcUrl" inputmode="url" placeholder="http://192.168.1.10:8787"></label>
-      <label class="field">Mã ghép nối<input id="pcCode" inputmode="numeric" placeholder="6 số trên PC"></label>
-      <div class="grid2">
-        <button id="testPc" class="btn secondary" type="button">🔎 Kiểm tra PC</button>
-        <button id="sendPc" class="btn secondary" type="button">📤 Gửi gói sang PC</button>
-      </div>
-      <p id="pcStatus" class="hint">Chưa kết nối PC.</p>
-    </section>
-
-    <section class="card install-card">
-      <h2>Cài lên Màn hình chính</h2>
-      <ol>
-        <li>Mở app bằng <strong>Safari</strong> trên iPhone.</li>
-        <li>Bấm nút <strong>Chia sẻ</strong> ở thanh dưới Safari.</li>
-        <li>Chọn <strong>Thêm vào Màn hình chính</strong> → <strong>Thêm</strong>.</li>
-      </ol>
-      <p class="hint">Đây là PWA, không phải App Store/native sideload. Mở qua HTTPS thì cài/offline tốt nhất; mở qua Wi-Fi PC vẫn thêm shortcut được nhưng Safari có thể không cho service worker offline.</p>
-    </section>
-  </main>
-
-  <div class="bottom-bar">
-    <button id="bottomGenerate" class="btn primary" type="button">✨ Tạo video</button>
-    <button id="bottomExport" class="btn secondary" type="button">📦 Gói đăng bài</button>
-  </div>
-  <div id="toast" role="status" aria-live="polite"></div>
-</body>
-</html>
+<html lang="vi"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#120d24"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Huy Affiliate">
+<meta name="description" content="Nhập ảnh, nhập lệnh, tạo video 9:16."><title>Huy Affiliate Studio</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="styles.css"><script defer src="core.js"></script><script defer src="hf.js"></script><script defer src="app.js"></script>
+</head><body>
+<header><img src="icons/icon-192.png" alt=""><div><strong>Huy Affiliate Studio</strong><span>Ảnh + lệnh → video 9:16</span></div><b>9:16</b></header>
+<main>
+<section class="card">
+<label class="label">1 · Nhập ảnh</label>
+<div id="dropZone" role="button" tabindex="0" aria-label="Chọn ảnh">
+<input id="imageInput" type="file" accept="image/*" hidden>
+<div id="dropEmpty"><span>🖼️</span><strong>Chạm để chọn ảnh</strong><small>hoặc dán ảnh vào đây</small></div>
+<img id="imagePreview" alt="Ảnh 9:16" hidden><em id="frameBadge" hidden>9:16</em>
+</div>
+<div class="grid"><button id="chooseImage" class="secondary" type="button">📷 Chọn ảnh</button><button id="pasteImage" class="secondary" type="button">📋 Dán ảnh</button></div>
+<p id="imageInfo" class="hint">Ảnh sẽ tự chuẩn bị khung dọc 9:16, giữ trọn nhân vật và sản phẩm.</p>
+</section>
+<section class="card">
+<label class="label" for="command">2 · Nhập lệnh</label>
+<textarea id="command" rows="4" placeholder="Nhập lệnh tiếng Việt hoặc English — ví dụ: Cầm điện thoại trước gương, xoay nhẹ / Hold a phone in front of a mirror and turn gently"></textarea>
+<div class="grid">
+<label class="field">Thời lượng xuất<select id="exportDuration"><option>10</option><option>12</option><option selected>15</option><option>18</option><option>20</option></select><small>giây</small></label>
+<label class="field">Chất lượng xuất<select id="exportQuality"><option value="720">720 × 1280</option><option value="1080" selected>1080 × 1920</option></select><small>9:16 · bitrate cao</small></label>
+</div>
+<p class="hint">Clip AI nguồn khoảng 5 giây; app tự lặp/nối mượt để xuất đúng thời lượng đã chọn. Nếu nguồn trả thấp, phóng lên 1080 có thể mờ.</p>
+<button id="generateBtn" class="primary" type="button">✨ Tạo video</button>
+<button id="cancelBtn" class="cancel" type="button" hidden>Hủy</button>
+<p id="status" class="status" aria-live="polite"></p>
+<details><summary>HF token FREE</summary>
+<input id="hfToken" type="password" autocomplete="off" placeholder="hf_...">
+<div class="grid"><button id="saveToken" class="secondary" type="button">Lưu token</button><a class="secondary link" href="https://huggingface.co/settings/tokens" target="_blank" rel="noopener">Tạo token Read</a></div>
+<p id="tokenStatus" class="hint">Token chỉ lưu trên iPhone này.</p></details>
+</section>
+<section id="resultCard" class="card" hidden>
+<label class="label">3 · Video</label>
+<div class="videoShell"><video id="resultVideo" controls playsinline loop preload="metadata"></video></div>
+<p id="videoInfo" class="hint"></p>
+<div class="grid"><button id="downloadVideo" class="secondary" type="button">⬇️ Tải MP4</button><button id="shareVideo" class="secondary" type="button">↗️ Chia sẻ</button></div>
+</section>
+</main><div id="toast" role="status" aria-live="polite"></div>
+</body></html>

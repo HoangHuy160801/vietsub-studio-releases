@@ -58,12 +58,12 @@
   ];
 
   const WORDS = {
-    'nhan vat':'the person','co gai':'the young woman','chang trai':'the young man','nguoi mau':'the model',
+    'nhan vat':'the person','co gai':'the adult woman','chang trai':'the adult man','nguoi mau':'the model',
     'mac':'wearing','ao dai':'a Vietnamese ao dai','ao':'the top','vay':'the skirt or dress','dam':'the dress','quan':'the pants',
     'giay':'the shoes','tui':'the bag','dien thoai':'a smartphone','guong':'a mirror','san pham':'the product',
     'dung':'standing','ngoi':'sitting','di':'walking','chay':'running','nhay':'dancing','xoay':'turning','cuoi':'smiling',
     'cam':'holding','chi':'pointing','vuot':'stroking','hat':'flipping','chinh':'adjusting','khoe':'showing',
-    'dep':'beautiful','xinh':'beautiful','sang':'bright','net':'sharp','ro':'clear','nhe':'gently','cham':'slowly'
+    'dep':'elegant','xinh':'elegant','sang':'bright','net':'sharp','ro':'clear','nhe':'gently','cham':'slowly'
   };
 
   function stripAccents(s) {
@@ -71,6 +71,12 @@
   }
   function cleanText(s, max=1200) {
     return String(s || '').replace(/[\u0000-\u001f\u007f]/g,' ').replace(/\s+/g,' ').trim().slice(0,max);
+  }
+  function sanitizeAction(text) {
+    return String(text||'')
+      .replace(/\b(sexy|sensual|seductive|revealing|hot girl|hot boy|young girl|young boy|teen|schoolgirl|bikini|lingerie|nude|naked|explicit)\b/gi,'elegant')
+      .replace(/\b(bodycon|tight dress|mini skirt|crop top)\b/gi,'modest outfit')
+      .replace(/\s+/g,' ').trim();
   }
   function translateCommand(command) {
     const original = cleanText(command, 800);
@@ -84,14 +90,21 @@
       fallback = fallback.replace(/\b(la|va|voi|cho|de|roi|mot|cac|nhung|that|rat|hay|di|nhe|nha|a|o|trong|tren|duoi|khi|luc)\b/g,' ').replace(/\s+/g,' ').trim();
       if (fallback) clauses.push(fallback);
     }
-    return clauses.join(', ');
+    return sanitizeAction(clauses.join(', '));
+  }
+  function detectLanguage(command='') {
+    const text=cleanText(command,800), plain=stripAccents(text);
+    if(/[à-ỹđ]/i.test(text)) return 'vi';
+    const vi=(plain.match(/\b(nhan vat|co gai|chang trai|nguoi mau|mac|cam|dien thoai|truoc guong|xoay|cuoi|san pham|trang phuc|nhay|buoc|vuot toc|khoe|giu nguyen|khong|va|roi|nhe|dep)\b/g)||[]).length;
+    const en=(plain.match(/\b(the|a|an|woman|man|model|person|wearing|holding|phone|mirror|turn|turning|smile|smiling|product|outfit|dance|dancing|walk|walking|show|showing|keep|same|look|looking|camera|gently|slowly)\b/g)||[]).length;
+    return vi>en?'vi':'en';
   }
   function buildPrompt({command='', templateId='', productName=''}={}) {
     const template = TEMPLATES.find(t=>t.id===templateId);
-    const action = cleanText(command) ? translateCommand(command) : (template ? template.action : 'presenting the product naturally with gentle continuous movement');
+    const action = sanitizeAction(cleanText(command) ? (detectLanguage(command)==='en' ? cleanText(command,800) : translateCommand(command)) : (template ? template.action : 'presenting the product naturally with gentle continuous movement'));
     const product = cleanText(productName,160);
     return [
-      'Photorealistic vertical 9:16 video, shot on a real camera, sharp detailed, high resolution, natural skin texture, realistic lighting and shadows.',
+      'Photorealistic vertical 9:16 family-friendly fashion advertisement video, adult person over 25 years old, modest fully clothed outfit, tasteful and non-sensual presentation, shot on a real camera, sharp detailed, high resolution, natural skin texture, realistic lighting and shadows.',
       'Use the uploaded image as the exact first frame. Keep the same person, face, hairstyle, body proportions, outfit and background identity throughout.',
       product ? `The featured product is: ${product}. Keep its exact shape, color, pattern, material and visible details unchanged; do not redesign or replace it.` : 'Keep the exact product, outfit, colors, patterns and visible details unchanged; do not redesign or replace anything.',
       `Action: ${action}.`,
@@ -205,5 +218,5 @@
     const out=stripAccents(s).replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,70);
     return out || fallback;
   }
-  return {TEMPLATES, NEGATIVE_PROMPT, stripAccents, cleanText, translateCommand, buildPrompt, cleanDetails, detectCategory, formatPrice, generateContent, crc32, makeZip, safeFileName};
+  return {TEMPLATES, NEGATIVE_PROMPT, stripAccents, cleanText, sanitizeAction, detectLanguage, translateCommand, buildPrompt, cleanDetails, detectCategory, formatPrice, generateContent, crc32, makeZip, safeFileName};
 });
