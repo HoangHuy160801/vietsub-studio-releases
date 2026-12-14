@@ -23,10 +23,10 @@
 <label class="label" for="command">2 · Nhập lệnh</label>
 <textarea id="command" rows="4" placeholder="Nhập lệnh tiếng Việt hoặc English — ví dụ: Cầm điện thoại trước gương, xoay nhẹ / Hold a phone in front of a mirror and turn gently"></textarea>
 <div class="grid">
-<label class="field">Thời lượng xuất<select id="exportDuration"><option>10</option><option>12</option><option selected>15</option><option>18</option><option>20</option></select><small>giây</small></label>
-<label class="field">Chất lượng xuất<select id="exportQuality"><option value="720">720 × 1280 · 9:16</option><option value="1080" selected>1080 × 1920 · 9:16</option><option value="2160">4K · 2160×3840 · 9:16</option></select><small id="qualityHint">9:16 · bitrate cao</small></label>
+<label class="field">Thời lượng xuất<select id="exportDuration"><option value="10">10 giây</option><option value="12">12 giây</option><option value="15" selected>15 giây</option><option value="18">18 giây</option><option value="20">20 giây</option></select></label>
+<label class="field">Chất lượng xuất<select id="exportQuality"><option value="720">720×1280</option><option value="1080" selected>1080×1920</option><option value="2160">4K 2160×3840</option></select><small id="qualityHint">9:16 · bitrate cao</small></label>
 </div>
-<p class="hint">Clip AI nguồn khoảng 5 giây; app tự lặp/nối mượt để xuất đúng thời lượng đã chọn. Nếu nguồn trả thấp, phóng lên 1080/4K chỉ là nâng nét, không tạo thêm chi tiết thật.</p>
+<p id="durationHint" class="hint"></p><div id="partialActions" class="grid" hidden><button id="exportPartial" class="secondary" type="button">Xuất phần đã có</button><button id="loopPartial" class="secondary" type="button">Lặp đoạn cuối đủ thời lượng</button></div>
 <button id="generateBtn" class="primary" type="button">✨ Tạo video</button>
 <button id="cancelBtn" class="cancel" type="button" hidden>Hủy</button>
 <p id="status" class="status" aria-live="polite"></p>
@@ -39,9 +39,15 @@
 <div class="grid"><button id="saveToken" class="secondary" type="button">Lưu token</button><a class="secondary link" href="https://huggingface.co/settings/tokens" target="_blank" rel="noopener">Tạo token Read</a></div>
 <p id="tokenStatus" class="hint">Token chỉ lưu trên iPhone này.</p></details>
 </section>
+<section id="segmentCard" class="card" hidden>
+<label class="label" id="segmentTitle">Xem mẫu đoạn</label>
+<div class="videoShell"><video id="segmentVideo" controls autoplay muted playsinline loop preload="metadata"></video></div>
+<p class="hint">Kiểm tra mặt, tóc, trang phục, sản phẩm, bối cảnh và góc máy. Lệch thì tạo lại đoạn này; app chỉ ghép khi Huy bấm Đạt.</p>
+<div class="grid"><button id="approveSegment" class="secondary" type="button">✅ Đạt, tiếp tục</button><button id="regenSegment" class="secondary" type="button">↻ Tạo lại đoạn này</button></div>
+</section>
 <section id="resultCard" class="card" hidden>
 <label class="label">3 · Video</label>
-<div class="videoShell"><video id="resultVideo" controls autoplay muted playsinline loop preload="auto"></video></div>
+<div class="videoShell"><video id="resultVideo" controls autoplay muted playsinline loop preload="metadata"></video></div>
 <p id="videoInfo" class="hint"></p>
 <div class="grid"><button id="downloadVideo" class="secondary" type="button">⬇️ Tải MP4</button><button id="shareVideo" class="secondary" type="button">↗️ Chia sẻ</button><button id="fullscreenVideo" class="secondary" type="button">⛶ Toàn màn hình</button><button id="recreateVideo" class="secondary" type="button">↻ Tạo lại</button></div>
 </section>
