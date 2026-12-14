@@ -5,11 +5,18 @@
   root.HAHF = api;
 })(typeof self !== 'undefined' ? self : globalThis, function () {
   const SPACES = [
-    {id:'r3gm/wan2-2-fp8da-aoti-preview', label:'Wan2.2 nhanh — r3gm', quality:'Ưu tiên chất lượng/chuyển động'},
-    {id:'Lightricks/ltx-video-distilled', label:'LTX-Video distilled — Lightricks', quality:'Dự phòng LTX'},
-    {id:'Lightricks/LTX-2.5', label:'LTX-2.5 — Lightricks', quality:'Dự phòng LTX'},
-    {id:'Saravutw/WAN2.2_I2V_LIGHTNING_4-8step_custom', label:'Wan2.2 Lightning — Saravutw', quality:'Dự phòng Wan2.2'},
-    {id:'zerogpu-aoti/wan2-2-fp8da-aoti-faster', label:'Wan2.2 — zerogpu-aoti', quality:'Dự phòng cuối'}
+    {id:'r3gm/wan2-2-fp8da-aoti-preview', label:'Wan2.2 nhanh — r3gm', quality:'Ưu tiên chất lượng/chuyển động', endpoint:'generate_video'},
+    {id:'Upsampler/wan-2-2-14b-image-to-video', label:'Wan2.2 14B — Upsampler', quality:'Wan2.2 dự phòng', endpoint:'generate_video'},
+    {id:'prashant-AI-ML/Wan-2.2-pro-Superb', label:'Wan2.2 Pro — prashant-AI-ML', quality:'Wan2.2 dự phòng', endpoint:'generate_video'},
+    {id:'Lightricks/ltx-video-distilled', label:'LTX-Video distilled — Lightricks', quality:'Dự phòng LTX', endpoint:'generate_video'},
+    {id:'Lightricks/LTX-2.5', label:'LTX-2.5 — Lightricks', quality:'Dự phòng LTX', endpoint:'generate_video'},
+    {id:'Lightricks/LTX-2-3', label:'LTX-2.3 — Lightricks', quality:'Dự phòng LTX chính thức', endpoint:'generate_video'},
+    {id:'alexnasa/ltx-2-TURBO', label:'LTX-2 Turbo — alexnasa', quality:'Dự phòng LTX', endpoint:'generate_video'},
+    {id:'techfreakworm/LTX2.3-Studio', label:'LTX-2.3 Studio — techfreakworm', quality:'Dự phòng LTX', endpoint:'handler_1'},
+    {id:'deamicis/wan2', label:'Wan2.2 — deamicis', quality:'Wan2.2 dự phòng', endpoint:'generate_video'},
+    {id:'petrovic111/wanvideo-studio-i2v14b', label:'Wan2.2 Lightning — petrovic111', quality:'Wan2.2 dự phòng', endpoint:'generate_video'},
+    {id:'Saravutw/WAN2.2_I2V_LIGHTNING_4-8step_custom', label:'Wan2.2 Lightning — Saravutw', quality:'Dự phòng Wan2.2', endpoint:'generate_video'},
+    {id:'zerogpu-aoti/wan2-2-fp8da-aoti-faster', label:'Wan2.2 — zerogpu-aoti', quality:'Dự phòng cuối', endpoint:'generate_video'}
   ];
   function spaceBaseUrl(id){
     if(!/^[\w.-]+\/[\w.-]+$/.test(String(id||''))) throw new Error('Tên Space chưa đúng.');
@@ -24,16 +31,25 @@
     return n;
   }
   function componentMap(config){const m=new Map(); for(const c of (config&&config.components)||[]) m.set(c.id,c); return m;}
-  function pickDependency(config,info){
-    const deps=(config&&config.dependencies)||[];
-    let dep=deps.find(d=>d.api_name==='generate_video')||deps.find(d=>d.api_name==='image_to_video')||deps.find(d=>/generate.*video|video.*generate/.test(String(d.api_name||'')));
+  function pickDependency(config,info,preferredEndpoint=''){
+    const deps=(config&&config.dependencies)||[], comps=componentMap(config);
+    const compOf=input=>comps.get(typeof input==='object'?input.id:input)||{};
+    const hasImageInput=dep=>(dep.inputs||[]).some(input=>{const c=compOf(input),label=normalizeLabel((c.props&&(c.props.label||c.props.name))||''); return String(c.type||'').toLowerCase().includes('image')||/input image|source image|first frame|gambar awal/.test(label);});
+    const hasVideoOutput=dep=>(dep.outputs||[]).some(output=>String(compOf(output).type||'').toLowerCase().includes('video'));
+    const usable=dep=>dep&&dep.api_name&&hasImageInput(dep)&&hasVideoOutput(dep)&&!/extract|load_example|enhance|on_|apply_|lambda|startup|status/.test(String(dep.api_name));
+    let dep=preferredEndpoint?deps.find(d=>d.api_name===preferredEndpoint&&usable(d)):null;
     if(!dep){
-      const comps=componentMap(config);
-      dep=deps.find(d=>d.api_name==='run'&&(d.inputs||[]).some(input=>{const c=comps.get(typeof input==='object'?input.id:input)||{}; return /image/.test(String(c.type||'').toLowerCase())||/image/.test(String((c.props&&c.props.label)||'').toLowerCase());}));
+      const priority=['generate_video','image_to_video','handler_1','generate','video','handler','run'];
+      for(const name of priority){dep=deps.find(d=>d.api_name===name&&usable(d)); if(dep)break;}
+    }
+    if(!dep)dep=deps.find(d=>usable(d)&&/generate.*video|video.*generate|image.*video/.test(String(d.api_name||'')));
+    if(!dep){
+      const priority=[preferredEndpoint,'generate_video','image_to_video','handler_1','generate','video','handler','run'].filter(Boolean);
+      for(const name of priority){dep=deps.find(d=>d.api_name===name&&hasImageInput(d)&&!/extract|load_example|enhance|on_|apply_|lambda|startup|status/.test(String(d.api_name))); if(dep)break;}
     }
     if(!dep&&info&&info.named_endpoints){
-      const name=Object.keys(info.named_endpoints).find(k=>/generate_video/.test(k));
-      if(name) dep=deps.find(d=>d.api_name===name.replace(/^\//,''));
+      const name=Object.keys(info.named_endpoints).find(k=>/generate_video|image_to_video|handler_1/.test(k));
+      if(name) dep=deps.find(d=>d.api_name===name.replace(/^\//,'')&&usable(d));
     }
     if(!dep) throw new Error('schema: Space không còn endpoint tạo video tương thích.');
     return dep;
@@ -49,32 +65,68 @@
     },0);
     return list.sort((a,b)=>score(b)-score(a))[0]?.value;
   }
-  function buildArgs({config,info,fileData,prompt,negativePrompt,duration=5,seed=null,profile=null}){
-    const dep=pickDependency(config,info), comps=componentMap(config);
+  function choiceValues(choices=[]){return choices.map(choice=>Array.isArray(choice)?choice[1]:choice);}
+  function nearestChoice(choices,target,{atLeast=false}={}){
+    const values=choiceValues(choices).filter(v=>Number.isFinite(Number(v))).map(Number).sort((a,b)=>a-b);
+    if(!values.length)return undefined;
+    if(atLeast)return values.find(v=>v>=target)??values[values.length-1];
+    return values.reduce((best,v)=>Math.abs(v-target)<Math.abs(best-target)?v:best,values[0]);
+  }
+  function buildArgs({config,info,fileData,prompt,negativePrompt,duration=5,seed=null,profile=null,space=null}){
+    const dep=pickDependency(config,info,space?.endpoint||''), comps=componentMap(config);
     const eps=(info&&info.named_endpoints)||{};
     const key=Object.keys(eps).find(k=>k.replace(/^\//,'')===dep.api_name)||'/generate_video';
-    const params=(eps[key]&&eps[key].parameters)||[];
+    const rawParams=(eps[key]&&eps[key].parameters)||[];
+    // Một số Space (LTX Turbo) bỏ component state khỏi /info; chỉ dùng params khi khớp số input.
+    const params=rawParams.length===(dep.inputs||[]).length?rawParams:[];
     const chosenSeed=seed==null?Math.floor(Math.random()*2147483647):seed;
     let imageSeen=0;
     const args=(dep.inputs||[]).map((input,i)=>{
       const comp=comps.get(typeof input==='object'?input.id:input)||{}, props=comp.props||{}, param=params[i]||{};
-      const label=normalizeLabel(param.parameter_name||param.label||props.label||props.name||'');
+      const label=normalizeLabel([props.label||props.name||'',param.parameter_name||'',param.label||''].join(' '));
       const type=String(comp.type||param.component||'').toLowerCase();
       const fallback=props.value!==undefined?props.value:(param.parameter_default!==undefined?param.parameter_default:null);
-      if(type.includes('image')||type.includes('file')||/input image|image|photo/.test(label)){imageSeen++; return imageSeen===1?fileData:null;}
+      const isChoice=type.includes('dropdown')||type.includes('radio');
+      if(type.includes('image')||/input image|source image|first frame|gambar awal|image|photo/.test(label)){imageSeen++; return imageSeen===1?fileData:null;}
+      if(type.includes('file')||type.includes('audio')||type.includes('video')||type.includes('state'))return fallback??null;
       if(/negative/.test(label)) return negativePrompt;
+      if(/enhance prompt|prompt rewrite|rewrite prompt/.test(label)) return false;
       if(/prompt|description/.test(label)) return prompt;
+      if(/safe mode|safety filter/.test(label)) return true;
+      if(/rife|super resolution|frame interpolation|ic lora detailer|detailer|pose control|auto length/.test(label)&&type.includes('checkbox')) return false;
+      if(profile&&/improve texture|multi scale/.test(label)&&type.includes('checkbox')) return false;
       if(/randomize.*seed|seed.*random/.test(label)) return true;
       if(/\bseed\b/.test(label)) return clamp(chosenSeed,props);
-      if(/duration|seconds|length/.test(label)) return clamp(duration,props);
-      if(/guidance|cfg/.test(label)) return clamp(1,props);
-      if(/steps|step/.test(label)) return clamp(profile?.steps??8,props);
-      if(/fps|fluidity|frame rate/.test(label)) return clamp(Math.max(Number(fallback)||0,24),props);
-      if(/width/.test(label)) return clamp(profile?.width??720,props);
-      if(/height/.test(label)) return clamp(profile?.height??1280,props);
-      if((type.includes('dropdown')||type.includes('radio'))&&/resolution|aspect|ratio|orientation|quality|size/.test(label)) return bestPortraitChoice(props.choices||[])??fallback;
+      if(isChoice&&/fps|fluidity|frame rate|frames per second/.test(label)){
+        const target=profile?16:24;
+        return nearestChoice(props.choices,target,{atLeast:!profile})??fallback;
+      }
+      if((/duration|seconds/.test(label))&&(type.includes('slider')||type.includes('number'))) return clamp(duration,props);
+      if(/jumlah frame|frame count|num frames|number of frames|total frames/.test(label)||normalizeLabel(param.parameter_name||'')==='frames') return clamp(Math.round(duration*16+1),props);
+      if(/\blength\b/.test(label)&&(type.includes('slider')||type.includes('number'))) return clamp(Number(fallback)>20?Math.round(duration*24+1):duration,props);
+      if(/guidance|cfg/.test(label)) return clamp(Number(fallback)>0?fallback:1,props);
+      if(/steps|step/.test(label)){
+        const target=profile?.steps??8;
+        return isChoice?(nearestChoice(props.choices,target)??fallback):clamp(target,props);
+      }
+      if(/fps|fluidity|frame rate|frames per second/.test(label)){
+        const target=profile?16:24;
+        return clamp(Math.max(Number(fallback)||0,target),props);
+      }
+      if(/width/.test(label)){const target=Math.floor((profile?.width??720)/32)*32; return clamp(target,props);}
+      if(/height/.test(label)){const target=Math.floor((profile?.height??1280)/32)*32; return clamp(target,props);}
+      if(/video quality|\bquality\b/.test(label)&&(type.includes('slider')||type.includes('number')))return clamp(profile?4:(Number(fallback)||6),props);
+      if(isChoice&&/resolution|aspect|ratio|orientation|size/.test(label)) return bestPortraitChoice(props.choices||[])??fallback;
+      if(isChoice&&/preset/.test(label)){
+        const values=choiceValues(props.choices||[]);
+        return profile&&values.includes('Fast')?'Fast':(fallback??values[0]);
+      }
+      if(isChoice&&/ic lora/.test(label)){
+        const values=choiceValues(props.choices||[]);
+        return values.includes('none')?'none':fallback;
+      }
       if(type.includes('checkbox')) return fallback!==undefined&&fallback!==null?fallback:false;
-      if(type.includes('dropdown')||type.includes('radio')){
+      if(isChoice){
         if(fallback!==undefined&&fallback!==null)return fallback;
         const first=(props.choices||[])[0]; return Array.isArray(first)?first[1]:first;
       }
@@ -101,7 +153,7 @@
   function classifyError(err){
     const raw=String((err&&err.message)||err||'').toLowerCase();
     if(/guardrail|sensitive or explicit|explicit content|content.*blocked|blocked.*content|nsfw|safety filter/.test(raw))return'guardrail';
-    if(/quota|runs limit|exceeded.*gpu|gpu.*exceeded|zerogpu.*limit|đã hết token/.test(raw))return'quota';
+    if(/quota|runs limit|exceeded.*gpu|gpu.*exceeded|zerogpu.*(limit|quota)|daily.*limit|limit.*reached|too little gpu|signed-out visitors|sign in to hugging face|free account covers|đã hết token/.test(raw))return'quota';
     if(/no gpu|gpu.*not available/.test(raw))return'no-gpu';
     if(/401|invalid token|token.*(invalid|expired|revoked)/.test(raw))return'auth';
     if(/403|unauthorized|forbidden/.test(raw))return'forbidden';
@@ -141,7 +193,7 @@
       this.config=await this.json(`${this.base}/config`,{signal});
       this.apiPrefix=this.config.api_prefix||'/gradio_api';
       try{this.info=await this.json(`${this.base}${this.apiPrefix}/info`,{signal});}catch{this.info=null;}
-      const dep=pickDependency(this.config,this.info);
+      const dep=pickDependency(this.config,this.info,this.space.endpoint||'');
       return {apiName:dep.api_name,fnIndex:dep.id,apiPrefix:this.apiPrefix};
     }
     async upload(blob,filename,signal){
@@ -210,8 +262,10 @@
         if(!this.config)await this.loadSchema(signal);
         onStatus&&onStatus(`Đang tải ảnh 9:16 lên ${this.space.label}...`);
         const fileData=await this.upload(imageBlob,filename,signal);
-        const {args,dep}=buildArgs({config:this.config,info:this.info,fileData,prompt,negativePrompt,duration,profile});
+        const {args,dep}=buildArgs({config:this.config,info:this.info,fileData,prompt,negativePrompt,duration,profile,space:this.space});
         const output=await this.runQueue(dep,args,{signal,onStatus,onStage,onJob});
+        const outputText=JSON.stringify(output||'');
+        if(/quota|runs limit|too little gpu|signed-out visitors|sign in to hugging face|free account covers/i.test(outputText))throw new Error('quota: ZeroGPU quota exceeded / signed-out visitors get too little GPU time');
         const videoUrl=findVideoOutput(output,this.base,this.apiPrefix);
         if(!videoUrl)throw new Error('schema: Space trả kết quả nhưng không tìm thấy MP4.');
         onStatus&&onStatus('Đang tải video về iPhone...');

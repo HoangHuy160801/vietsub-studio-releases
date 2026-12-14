@@ -53,15 +53,36 @@ Nếu bản iPhone mở qua HTTPS, Safari có thể chặn gửi gói tới PC H
 
 ## Hugging Face FREE trên iPhone
 
-App gọi trực tiếp các Hugging Face Space FREE bằng Gradio API từ trình duyệt:
+App gọi trực tiếp các Hugging Face Space FREE bằng Gradio API từ trình duyệt. Chuỗi failover hiện tại:
 
-- Wan2.2 của r3gm, Saravutw và zerogpu-aoti.
-- LTX-Video distilled và LTX-2.5 của Lightricks làm dự phòng.
-- Nguồn hết quota/không có GPU/lỗi trước khi GPU chạy sẽ ghi **“đã hết token hôm nay”** và tự chuyển nguồn FREE khác.
+1. Wan2.2 — r3gm
+2. Wan2.2 14B — Upsampler
+3. Wan2.2 Pro — prashant-AI-ML
+4. LTX-Video distilled — Lightricks
+5. LTX-2.5 — Lightricks
+6. LTX-2.3 — Lightricks
+7. LTX-2 Turbo — alexnasa
+8. LTX-2.3 Studio — techfreakworm
+9. Wan2.2 — deamicis
+10. Wan2.2 Lightning — petrovic111
+11. Wan2.2 Lightning — Saravutw
+12. Wan2.2 — zerogpu-aoti
+
+- Nguồn hết quota/không có GPU sẽ ghi **“đã hết token hôm nay”** kèm tên nguồn và tự chuyển nguồn FREE khác. Guardrail, lỗi schema/mạng và Space ngủ cũng tự chuyển nguồn.
+- Thêm nhiều Space giúp tránh một Space chết/đổi schema/bị guardrail, nhưng **không đảm bảo vượt quota ZeroGPU theo tài khoản Hugging Face**: nhiều Space vẫn có thể dùng chung quota của token/tài khoản. Nếu tất cả đều báo hết quota, cần chờ quota reset hoặc dùng luồng Meta AI thủ công.
 - Token chỉ lưu trong `localStorage` trên iPhone nếu Huy bật nhớ token. Đây không phải kho mã hóa native; hãy khóa iPhone và xóa token khi không dùng.
 - Ảnh + prompt được gửi tới Space đã chọn để tạo video. Không đưa ảnh/tài liệu riêng tư không muốn gửi lên dịch vụ ngoài.
 
-CORS của các Space đã được kiểm tra có phản chiếu Origin và cho phép header Authorization. Tuy vậy tạo video thật vẫn phụ thuộc quota ZeroGPU, hàng đợi, Space còn sống và schema không đổi. App không hứa chắc chắn ra video mỗi lần.
+CORS, schema và upload của các nguồn mới đã được kiểm tra từ origin GitHub Pages của app. Queue ẩn danh của các nguồn mới cũng đã vào được hàng đợi/GPU rồi báo hết quota ẩn danh, nên chưa xác nhận được video hoàn chỉnh bằng token/quota thật của Huy. Tạo video thật vẫn phụ thuộc quota ZeroGPU, hàng đợi, Space còn sống và schema không đổi. App không hứa chắc chắn ra video mỗi lần.
+
+### License và chạy local
+
+- **Wan2.2**: Apache-2.0, dùng thương mại tốt. Bản TI2V-5B chính thức cần khoảng 24GB VRAM với offload; bản A14B cần GPU lớn hơn nhiều. Không chạy thực tế trên iPhone hoặc GTX 1650 4GB.
+- **LTX/LTX-2.x**: Community License; miễn phí thương mại khi doanh thu hằng năm dưới 10 triệu USD, trên ngưỡng cần license trả phí. Model local cần GPU lớn/quantization/offload, không chạy trên iPhone hoặc GTX 1650 4GB.
+- **CogVideoX-5B**: Space còn sống nhưng license thương mại riêng, cần đăng ký; khung gốc thiên ngang 720×480, chất lượng/kiểm soát dọc kém hơn Wan/LTX nên không đưa vào chuỗi tự động.
+- **HunyuanVideo 1.5**: Space còn sống nhưng license Tencent loại trừ EU/UK/South Korea và local cần tối thiểu khoảng 14GB VRAM với offload; không đưa vào chuỗi tự động, nhất là khi Huy đang ở London.
+- **Stable Video Diffusion**: Space còn sống nhưng không có prompt, chuyển động/kiểm soát hành động yếu và license có điều kiện; không đưa vào chuỗi tự động.
+- **Mochi/AnimateDiff**: Space Mochi kiểm tra bị runtime error và chủ yếu text-to-video; AnimateDiff Lightning còn sống chỉ text-to-video, bản image-init bị paused. Mã nguồn local của các model này cũng cần GPU lớn hơn GTX 1650 4GB cho chất lượng dùng được.
 
 ## Project và gói đăng bài
 
@@ -77,7 +98,7 @@ CORS của các Space đã được kiểm tra có phản chiếu Origin và cho
 - Thời lượng 10/12/15/18/20 giây được tạo bằng 2/3/3/4/4 đoạn chuyển động thật nối tiếp; đoạn sau dùng khung cuối đoạn trước, Huy xem mẫu và bấm Đạt hoặc Tạo lại từng đoạn trước khi ghép. Tạo dài tốn nhiều lượt/quota FREE và lâu hơn. Nếu đoạn sau lỗi, app giữ đoạn đã xong để xuất phần đã có hoặc lặp đoạn cuối đủ thời lượng (ghi rõ phần lặp). Độ phân giải/chất lượng thật do Space FREE trả về; ảnh gửi nguồn tối đa 1080×1920 để tránh crash bộ nhớ iOS. Chất lượng xuất có 720×1280, 1080×1920 và **4K 2160×3840**; trên iPhone/iPad, app tự xuất 1080×1920 thay vì cấp phát canvas 4K làm Safari sập trang. Ảnh/lệnh được khôi phục sau reload.
 - Bản dựng 15 giây trên iPhone là lặp clip + hook/giá/CTA, không có giọng đọc. Muốn giọng AI, phụ đề và mix nhạc đầy đủ thì gửi gói sang PC.
 - Nguồn FREE có quota/hàng đợi, có thể hết token hôm nay. App không có nguồn trả phí.
-- Kiểm tra điều khoản từng Space/model trước khi dùng thương mại, nhất là LTX-2.5.
+- Kiểm tra điều khoản từng Space/model trước khi dùng thương mại; Wan2.2 là Apache-2.0, LTX có ngưỡng doanh thu của Community License.
 
 ## File trong thư mục
 
