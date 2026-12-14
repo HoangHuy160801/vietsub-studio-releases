@@ -69,7 +69,9 @@ async function processImage(blob){
  try{
   canvas=composeImage(decoded.source,sw,sh,1080);
   const standard=await canvasJpeg(canvas,2.2*1024*1024);
-  return{blob:standard,width:sw,height:sh};
+  canvas.width=0;canvas.height=0;canvas=composeImage(decoded.source,sw,sh,540);
+  const preview=await canvasJpeg(canvas,.7*1024*1024);
+  return{blob:standard,preview,width:sw,height:sh};
  }finally{if(canvas){canvas.width=0;canvas.height=0}decoded.cleanup()}
 }
 function clearVideo(){const v=$('resultVideo');try{v.pause();v.removeAttribute('src');v.load()}catch{}if(state.videoUrl)URL.revokeObjectURL(state.videoUrl);state.videoUrl='';state.videoBlob=null;$('resultCard').hidden=true}
@@ -85,7 +87,7 @@ async function restoreDraft(){try{
  const db=await draftDb();const saved=await new Promise(res=>{const rq=db.transaction('draft').objectStore('draft').get('image');rq.onsuccess=()=>res(rq.result);rq.onerror=()=>res(null)});db.close();
  if(saved?.blob&&!state.imageBlob){state.imageBlob=saved.blob;state.imageMeta=saved.meta;state.imageUrl=URL.createObjectURL(saved.blob);const pv=$('imagePreview');pv.src=state.imageUrl;pv.hidden=false;$('dropEmpty').hidden=true;$('frameBadge').hidden=false;$('imageInfo').textContent='Đã khôi phục ảnh/lệnh. Ảnh đã chuẩn bị 1080×1920, giữ trọn nhân vật/sản phẩm.'}
 }catch{}}
-async function setImage(blob){try{status('Đang chuẩn bị ảnh 9:16...');clearVideo();const p=await processImage(blob);state.imageBlob=p.blob;state.imageMeta={width:p.width,height:p.height};if(state.imageUrl)URL.revokeObjectURL(state.imageUrl);state.imageUrl=URL.createObjectURL(p.blob);const preview=$('imagePreview');preview.src=state.imageUrl;preview.hidden=false;$('dropEmpty').hidden=true;$('frameBadge').hidden=false;$('imageInfo').textContent=`Đã nhận ảnh ${p.width}×${p.height} · đã giữ trọn nhân vật/sản phẩm trong khung 9:16.`;status('');saveDraft()}catch(e){status('');$('imageInfo').textContent=e.message}}
+async function setImage(blob){try{status('Đang chuẩn bị ảnh 9:16...');clearVideo();const p=await processImage(blob);state.imageBlob=p.blob;state.imageMeta={width:p.width,height:p.height};if(state.imageUrl)URL.revokeObjectURL(state.imageUrl);state.imageUrl=URL.createObjectURL(p.preview||p.blob);const preview=$('imagePreview');preview.src=state.imageUrl;preview.hidden=false;$('dropEmpty').hidden=true;$('frameBadge').hidden=false;$('imageInfo').textContent=`Đã nhận ảnh ${p.width}×${p.height} · đã giữ trọn nhân vật/sản phẩm trong khung 9:16.`;status('');saveDraft()}catch(e){status('');$('imageInfo').textContent=e.message}}
 async function pasteImage(){try{if(!navigator.clipboard?.read)throw new Error('Safari không cho nút này đọc ảnh.');for(const item of await navigator.clipboard.read()){const type=item.types.find(t=>t.startsWith('image/'));if(type){await setImage(await item.getType(type));return}}toast('Clipboard chưa có ảnh.')}catch(e){toast('Copy ảnh rồi chạm giữ để dán, hoặc bấm Chọn ảnh. '+e.message,6500)}}
 function tokenValue(){return $('hfToken').value.trim()||localStorage.getItem('ha_hf_token')||''}
 async function wake(on){try{if(on&&navigator.wakeLock)state.wakeLock=await navigator.wakeLock.request('screen');if(!on){await state.wakeLock?.release();state.wakeLock=null}}catch{}}
@@ -269,7 +271,7 @@ async function generate(){
    status(`Đã tạo đủ ${total} đoạn nhưng ghép/xuất lỗi: ${cleanStatus(e.message)} Huy bấm xuất phần đã có để thử lại.`);
    return;
   }
-  status('Xong rồi Huy.');toast('Tạo video xong!');
+  segments.length=0;status('Xong rồi Huy.');toast('Tạo video xong!');
  }catch(e){status(cleanStatus(e.message));toast(cleanStatus(e.message),8000)}
  finally{state.generating=false;state.abort=null;state.jobCancel=null;$('generateBtn').disabled=false;$('cancelBtn').hidden=true;await wake(false)}
 }
@@ -314,7 +316,9 @@ function bind(){
  $('downloadVideo').onclick=download;
  $('fullscreenVideo').onclick=()=>{const v=$('resultVideo');if(v.requestFullscreen)v.requestFullscreen().catch(()=>toast('Safari không mở toàn màn hình được.'));else if(v.webkitEnterFullscreen)v.webkitEnterFullscreen();else toast('Safari không hỗ trợ toàn màn hình cho video này.')};
  $('recreateVideo').onclick=()=>{if(state.lastMode==='import'&&state.lastImportFile)importAndExport(state.lastImportFile);else generate()};$('shareVideo').onclick=()=>share().catch(e=>toast(e.message,6000));
- $('saveToken').onclick=()=>{const t=$('hfToken').value.trim();if(t&&!/^hf_[A-Za-z0-9]{8,}$/.test(t)){$('tokenStatus').textContent='Token không đúng dạng hf_...';return}if(t)localStorage.setItem('ha_hf_token',t);else localStorage.removeItem('ha_hf_token');$('tokenStatus').textContent=t?'Đã lưu token trên iPhone này.':'Đã xóa token.'};
+ const checkToken=async()=>{const t=tokenValue();if(!t){$('tokenStatus').textContent='Chưa có token. App vẫn thử nguồn FREE ẩn danh, quota thấp hơn.';return}$('tokenStatus').textContent='Đang kiểm tra token với Hugging Face...';const r=await HF.validateToken(t);$('tokenStatus').textContent=r.valid?`✅ ${r.detail}${r.account?' Tài khoản: '+r.account+'.':''} Token sẽ được gửi kèm khi tạo video.`:`⚠️ ${r.detail}`;return r};
+ $('checkToken').onclick=()=>checkToken();
+ $('saveToken').onclick=async()=>{const t=$('hfToken').value.trim();if(t&&!/^hf_[A-Za-z0-9]{8,}$/.test(t)){$('tokenStatus').textContent='Token không đúng dạng hf_...';return}if(t)localStorage.setItem('ha_hf_token',t);else localStorage.removeItem('ha_hf_token');if(t)await checkToken();else $('tokenStatus').textContent='Đã xóa token. App sẽ thử ẩn danh, quota thấp hơn.'};
  $('command').addEventListener('input',()=>saveDraft());
  const updateDurationHint=()=>{const sec=Number($('exportDuration').value),n=segmentCount(sec);$('durationHint').textContent=n>1?`${sec} giây = ${n} đoạn chuyển động thật nối tiếp, tốn khoảng ${n} lượt/quota FREE và lâu hơn.`:'5 giây đầu là một đoạn chuyển động thật.';saveDraft()};
  $('exportDuration').addEventListener('change',updateDurationHint);updateDurationHint();
