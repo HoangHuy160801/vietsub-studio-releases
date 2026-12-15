@@ -3,13 +3,114 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#120d24"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Huy Affiliate">
-<meta name="description" content="Gemini FREE phân tích sản phẩm, Meta AI tạo chuyển động, xuất video affiliate 9:16."><title>Huy Affiliate Studio v2.0</title>
+<meta name="description" content="Check thời trang nữ Win-Win mỗi ngày, Gemini FREE + Meta AI làm video affiliate 9:16."><title>Huy Affiliate Studio v2.2</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="styles.css"><script defer src="core.js"></script><script defer src="gemini.js"></script><script defer src="projects.js"></script><script defer src="hf.js"></script><script defer src="app.js"></script>
+<link rel="stylesheet" href="styles.css"><script defer src="core.js"></script><script defer src="gemini.js"></script><script defer src="projects.js"></script><script defer src="winwin.js"></script><script defer src="winwin-ui.js"></script><script defer src="tiktok-ui.js"></script><script defer src="hf.js"></script><script defer src="app.js"></script>
 </head><body>
-<header><img src="icons/icon-192.png" alt=""><div><strong>Huy Affiliate Studio</strong><span>Gemini FREE + Meta AI → video 9:16</span></div><b>v2.0</b></header>
+<header><img src="icons/icon-192.png" alt=""><div><strong>Huy Affiliate Studio</strong><span>Win-Win thời trang nữ → video AI 9:16</span></div><b>v2.2</b></header>
 <main>
+<section class="card wwHero" id="winwinCard">
+<div class="wwHeroTop"><div><label class="label">👗 Win-Win thời trang nữ</label><p id="wwDate" class="hint"></p></div><span class="wwDailyBadge">CHECK<br>HẰNG NGÀY</span></div>
+<p class="hint">Chọn sản phẩm shop dễ có đơn, Huy có hoa hồng đủ tốt và nhân vật AI mặc đúng đồ. App không tự quét TikTok Shop: Huy dán link/ảnh chụp/nhập số, rồi xác nhận giá, hoa hồng, tồn kho, size/màu trong tài khoản của mình.</p>
+<div class="wwStats">
+<div><strong id="wwStatTotal">0</strong><span>Sản phẩm</span></div>
+<div><strong id="wwStatA">0</strong><span>Điểm A</span></div>
+<div><strong id="wwStatDue">0</strong><span>Cần check</span></div>
+<div><strong id="wwStatPosted">0</strong><span>Đã đăng/ghim</span></div>
+</div>
+<div class="wwProgressHead"><strong>Checklist hôm nay</strong><span id="wwProgressText"></span></div>
+<div class="wwProgress"><i id="wwProgressBar"></i></div>
+<div id="wwDailyTasks" class="wwDailyTasks"></div>
+<div id="wwDueList" class="wwDueList"></div>
+<div class="grid">
+<button id="wwReport" class="secondary" type="button">📋 Copy báo cáo hôm nay</button>
+<button id="wwDownloadReport" class="secondary" type="button">⬇️ Tải báo cáo</button>
+<button id="wwBackup" class="secondary" type="button">💾 Sao lưu danh sách</button>
+<button id="wwImport" class="secondary" type="button">⬆️ Nhập sao lưu</button>
+</div>
+<input id="wwImportInput" type="file" accept="application/json,.json" hidden>
+<p class="hint">Nhắc việc hiện trong app khi Huy mở mỗi ngày. PWA không tự gửi thông báo đẩy khi app đóng nếu chưa có máy chủ thông báo riêng.</p>
+</section>
+
+<section class="card ttCard">
+<details id="ttDetails">
+<summary id="ttSummary">🎵 Kết nối TikTok để quét tự động (chưa bắt buộc)</summary>
+<p id="ttStatus" class="hint ttStatus warn">Chưa gắn backend + app TikTok được duyệt nên chưa quét TikTok Shop tự động. Hiện dùng dán link, ảnh chụp hoặc nhập tay.</p>
+<div class="grid">
+<button id="ttConnect" class="primary ttConnect" type="button">🎵 Kết nối TikTok</button>
+<button id="ttDisconnect" class="secondary" type="button" hidden>Ngắt kết nối</button>
+</div>
+<div class="grid">
+<input id="ttKeywords" type="text" value="thời trang nữ" placeholder="Từ khóa, cách nhau dấu phẩy">
+<input id="ttMinCommission" type="text" inputmode="decimal" value="7" placeholder="Hoa hồng tối thiểu %">
+<label class="field">Sắp xếp khi quét<select id="ttSort"><option value="commission">Hoa hồng tiền cao</option><option value="commission_rate">Tỷ lệ hoa hồng cao</option><option value="units_sold">Bán chạy</option><option value="product_sales_price">Giá bán</option></select></label>
+<input id="ttCategoryId" type="text" inputmode="numeric" placeholder="Mã danh mục TikTok (nếu biết)">
+</div>
+<div class="grid">
+<button id="ttScan" class="secondary" type="button" disabled>🔎 Quét thời trang nữ</button>
+<button id="ttOrders" class="secondary" type="button" disabled>🧾 Đơn + hoa hồng 30 ngày</button>
+</div>
+<div id="ttOrdersResult" class="ttOrdersResult"></div>
+<details>
+<summary>Cấu hình backend (chỉ khi đã có app được TikTok duyệt)</summary>
+<input id="ttBackendUrl" type="url" inputmode="url" placeholder="https://backend-cua-huy.example">
+<button id="ttSaveBackend" class="secondary wide" type="button">Lưu + kiểm tra backend</button>
+<p class="hint">PWA không chứa App Secret, không xin mật khẩu/cookie TikTok. Huy đăng nhập/ủy quyền trên trang TikTok; backend HTTPS đổi code lấy token và gọi Affiliate Creator API. Chưa có khóa/scope được duyệt thì app không giả vờ đã kết nối.</p>
+</details>
+</details>
+</section>
+
+<section class="card">
+<details id="wwFormDetails">
+<summary id="wwFormTitle">Thêm sản phẩm thời trang nữ</summary>
+<input id="wwLink" type="url" inputmode="url" autocomplete="off" placeholder="Dán link sản phẩm TikTok/Shopee">
+<input id="wwName" type="text" autocomplete="off" placeholder="Tên sản phẩm thời trang nữ">
+<div class="grid">
+<label class="field">Danh mục<select id="wwCategory"></select></label>
+<label class="field">Trạng thái<select id="wwStatus"></select></label>
+</div>
+<input id="wwShotInput" type="file" accept="image/*" hidden>
+<div class="grid">
+<button id="wwChooseShot" class="secondary" type="button">📷 Chọn ảnh chụp sản phẩm</button>
+<button id="wwExtractShot" class="secondary" type="button">✨ Gemini đọc ảnh + điền số</button>
+</div>
+<img id="wwShotPreview" class="wwShotPreview" alt="Ảnh chụp sản phẩm" hidden>
+<p id="wwShotStatus" class="hint">Ảnh chụp chỉ lưu thu nhỏ trên iPhone này. Gemini FREE chỉ điền chữ/số nhìn thấy, không tự bịa hoa hồng/tồn kho.</p>
+<div class="grid">
+<input id="wwPrice" type="text" inputmode="decimal" placeholder="Giá bán, vd 299000">
+<input id="wwSold" type="text" inputmode="decimal" placeholder="Đã bán, vd 12k">
+<input id="wwCommissionAmount" type="text" inputmode="decimal" placeholder="Hoa hồng/đơn, vd 18000">
+<input id="wwCommissionRate" type="text" inputmode="decimal" placeholder="Hoặc hoa hồng %, vd 12">
+<input id="wwRating" type="text" inputmode="decimal" placeholder="Đánh giá, vd 4.8">
+<input id="wwShopRating" type="text" inputmode="decimal" placeholder="Điểm shop, vd 4.8">
+</div>
+<div class="grid">
+<label class="field">Tồn kho / size / màu<select id="wwStock"><option value="unknown">Chưa check</option><option value="full">Đủ size/màu, tồn tốt</option><option value="enough">Còn hàng khá đủ</option><option value="low">Sắp hết / thiếu size</option><option value="out">Hết hàng</option></select></label>
+<label class="field">AI mặc đúng đồ<select id="wwAiFit"><option value="unknown">Chưa đánh giá ảnh</option><option value="excellent">Rất dễ: rõ toàn thân, màu/họa tiết rõ</option><option value="good">Dễ: ảnh rõ, ít chi tiết khó</option><option value="medium">Trung bình: vài chi tiết dễ lệch</option><option value="hard">Khó: họa tiết/phụ kiện phức tạp</option></select></label>
+<label class="field">Mùa / trend<select id="wwTrend"><option value="unknown">Chưa rõ</option><option value="hot">Đang hot</option><option value="rising">Đang lên</option><option value="steady">Ổn định</option><option value="fading">Đang hạ nhiệt</option></select></label>
+<label class="field">Đổi trả / lỗi size<select id="wwReturnRisk"><option value="unknown">Chưa rõ</option><option value="low">Thấp</option><option value="medium">Trung bình</option><option value="high">Cao</option></select></label>
+</div>
+<label class="field">Ngày nhắc check lại<input id="wwReminder" type="date"></label>
+<textarea id="wwDetails" rows="3" placeholder="Chi tiết thật: chất liệu, form, size, màu, điểm dễ khoe trong video..."></textarea>
+<textarea id="wwNotes" rows="2" placeholder="Ghi chú riêng: góc quay, màu nên làm, điều cần kiểm tra..."></textarea>
+<div id="wwLiveScore" class="wwLiveScore"></div>
+<button id="wwSaveProduct" class="primary" type="button">💾 Lưu + chấm điểm Win-Win</button>
+<button id="wwResetForm" class="secondary wide" type="button">Làm trống form</button>
+</details>
+</section>
+
+<section class="card">
+<label class="label">🏆 Danh sách theo dõi</label>
+<input id="wwSearch" type="search" placeholder="Tìm tên, danh mục, ghi chú...">
+<div class="grid">
+<label class="field">Lọc trạng thái<select id="wwFilterStatus"></select></label>
+<label class="field">Sắp xếp<select id="wwSort"><option value="score">Điểm Win-Win cao nhất</option><option value="commission">Hoa hồng cao nhất</option><option value="due">Đến hạn check trước</option><option value="recent">Mới cập nhật</option></select></label>
+</div>
+<div id="wwProductList" class="wwProductList"></div>
+</section>
 <section class="card" id="queueCard">
+<label class="label">🎬 Studio làm video AI</label>
+<p class="hint">Chọn sản phẩm Win-Win ở trên rồi bấm “Đưa vào làm video AI”, hoặc tự nhập sản phẩm tại đây.</p>
 <label class="label">Hàng đợi project</label>
 <div id="stepBar" class="steps" aria-live="polite"></div>
 <div id="projectList" class="projectList"></div>
@@ -86,7 +187,7 @@
 <p id="status" class="status" aria-live="polite"></p>
 <details id="hfDetails">
 <summary>Tùy chọn phụ: tạo chuyển động bằng HF FREE (quota hay hết)</summary>
-<p class="hint">Đường chính của v2.0 là Gemini + Meta AI ở trên. HF FREE giữ lại làm dự phòng, chỉ nguồn miễn phí, hết quota sẽ báo rõ.</p>
+<p class="hint">Đường chính của v2.2 là Win-Win + Gemini + Meta AI ở trên. HF FREE giữ lại làm dự phòng, chỉ nguồn miễn phí, hết quota sẽ báo rõ.</p>
 <button id="generateBtn" class="secondary wide" type="button">✨ Tạo video bằng HF FREE</button>
 <button id="cancelBtn" class="cancel" type="button" hidden>Hủy</button>
 <details id="tokenDetails"><summary id="tokenSummary">HF token FREE · Chưa lưu</summary>

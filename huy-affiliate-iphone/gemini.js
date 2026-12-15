@@ -184,5 +184,38 @@
     return normalizeResult(parseJsonText(text));
   }
 
-  return { MODELS, DEFAULT_MODEL, API_BASE, isWhitelisted, keyLooksValid, friendlyError, buildAnalyzePrompt, parseJsonText, normalizeResult, checkConnection, analyze };
+  // Đọc ảnh chụp màn hình sản phẩm để điền form Win-Win. Chỉ lấy chữ/số nhìn thấy,
+  // không suy đoán hoa hồng/tồn kho nếu ảnh không hiện rõ.
+  async function extractProductScreenshot({ key, model, imagePart, fetchImpl, signal } = {}) {
+    if (!imagePart || !imagePart.data) throw new Error('Chọn ảnh chụp sản phẩm trước đã Huy.');
+    const prompt = [
+      'Đọc ảnh chụp màn hình sản phẩm thời trang nữ TikTok Shop/Shopee.',
+      'Chỉ trích xuất thông tin nhìn thấy rõ trong ảnh. Không bịa giá, hoa hồng, lượt bán, đánh giá, tồn kho.',
+      'Số tiền trả về dạng số nguyên VND, lượt bán dạng số nguyên, đánh giá dạng số thập phân.',
+      'category chỉ chọn một: Áo dài / Tết, Đầm / váy, Áo nữ, Quần / chân váy, Set bộ nữ, Túi / phụ kiện, Giày / dép, Đồ ở nhà, Khác.',
+      'aiFit đánh giá ảnh sản phẩm có dễ cho nhân vật AI mặc đúng đồ không: excellent/good/medium/hard/unknown.',
+      'Trả DUY NHẤT JSON: {"name":"","category":"Khác","price":0,"commissionAmount":0,"commissionRate":0,"rating":0,"sold":0,"shopRating":0,"details":"","aiFit":"unknown","needsCheck":[]}'
+    ].join('\n');
+    const data = await request({
+      key, model: model || DEFAULT_MODEL, path: ':generateContent', method: 'POST', fetchImpl, signal,
+      body: { contents: [{ role: 'user', parts: [{ text: prompt }, { inline_data: { mime_type: imagePart.mimeType || 'image/jpeg', data: imagePart.data } }] }],
+        generationConfig: { temperature: 0.1, maxOutputTokens: 1200, responseMimeType: 'application/json' } }
+    });
+    const cand = (data.candidates || [])[0] || {};
+    if (cand.finishReason === 'SAFETY' || cand.finishReason === 'PROHIBITED_CONTENT') throw new Error('Gemini chặn ảnh này vì bộ lọc an toàn. Huy dùng ảnh sản phẩm lịch sự, rõ ràng hơn.');
+    const txt = ((cand.content && cand.content.parts) || []).map(p => p.text || '').join('');
+    if (!txt.trim()) throw new Error('Gemini không đọc được ảnh chụp. Huy nhập tay các số chính rồi lưu.');
+    const raw = parseJsonText(txt);
+    const num = v => { const n = Number(String(v || 0).replace(/[^0-9.]/g, '')); return Number.isFinite(n) ? n : 0; };
+    return {
+      name: String(raw.name || '').trim().slice(0, 180), category: String(raw.category || 'Khác').trim(),
+      price: num(raw.price), commissionAmount: num(raw.commissionAmount), commissionRate: num(raw.commissionRate),
+      rating: Math.min(5, num(raw.rating)), sold: num(raw.sold), shopRating: Math.min(5, num(raw.shopRating)),
+      details: String(raw.details || '').trim().slice(0, 1000),
+      aiFit: ['excellent', 'good', 'medium', 'hard', 'unknown'].includes(raw.aiFit) ? raw.aiFit : 'unknown',
+      needsCheck: Array.isArray(raw.needsCheck) ? raw.needsCheck.map(x => String(x).slice(0, 200)).slice(0, 8) : []
+    };
+  }
+
+  return { MODELS, DEFAULT_MODEL, API_BASE, isWhitelisted, keyLooksValid, friendlyError, buildAnalyzePrompt, parseJsonText, normalizeResult, checkConnection, analyze, extractProductScreenshot };
 });

@@ -1,12 +1,22 @@
-# Huy Affiliate Studio — iPhone v2.0 (Gemini FREE + Meta AI)
+# Huy Affiliate Studio — iPhone v2.2 (Win-Win thời trang nữ)
 
-Bản PWA riêng cho iPhone 15 Pro Max/Safari, tách khỏi bản PC. Luồng chính v2.0:
+Bản PWA riêng cho iPhone 15 Pro Max/Safari, tách khỏi bản PC. Luồng chính v2.2:
 
-**Dán link/ảnh sản phẩm → Gemini FREE phân tích + viết hook/kịch bản/caption/hashtag/prompt/lịch đăng/kiểm tra nội dung → chuẩn bị ảnh 9:16 + lệnh cho Meta AI → nhập clip Meta AI → dựng/xuất 10–20 giây → gói đăng bài ZIP**
+**Check thời trang nữ Win-Win hằng ngày → chấm điểm hoa hồng/giá/đánh giá/lượt bán/tồn kho/độ hợp AI mặc đúng đồ → chọn sản phẩm → tạo hook/kịch bản/lệnh Meta AI-Gemini → làm video AI → theo dõi đã làm/đã đăng/đã ghim**
 
 Không phải app App Store, không sideload. Cài bằng Safari → **Chia sẻ → Thêm vào Màn hình chính**. Cần host HTTPS (GitHub Pages…) để PWA/offline và IndexedDB ổn định nhất; hoặc mở qua PC cùng Wi-Fi bằng `node pc-receiver.mjs` (HTTP LAN: Safari thường không cho service worker offline, chỉ dùng Wi-Fi tin cậy).
 
-## Cách dùng v2.0
+## Win-Win thời trang nữ v2.2
+
+- Màn hình đầu chỉ tập trung một việc: checklist hằng ngày, sản phẩm cần check, danh sách theo dõi và điểm Win-Win 100.
+- Thêm sản phẩm bằng dán link, ảnh chụp màn hình (Gemini FREE đọc số nhìn thấy nếu đã lưu key) hoặc nhập tay.
+- Điểm gồm hoa hồng 25, giá 10, đánh giá/uy tín 12, lượt bán 13, tồn kho/size/màu 10, độ hợp video AI mặc đúng đồ 20, trend 5, ít đổi trả 5.
+- Lịch sử check theo ngày, nhắc check/làm video/đăng/ghim trong app, trạng thái chưa làm/đang làm/đã có video/đã đăng/đã ghim/bỏ qua.
+- Nút **Đưa vào làm video AI** tự điền sản phẩm, hook/kịch bản/caption và lệnh Meta AI vào studio thu gọn phía dưới.
+- Không có luồng xin/nhận sản phẩm dùng thử.
+- **Kết nối TikTok** là mục thu gọn: chỉ quét tự động khi có backend HTTPS + app/scope Affiliate Creator được TikTok duyệt. Chưa có thì app báo rõ và dùng link/ảnh chụp/nhập tay. Xem `TIKTOK-CONNECT.md` và `backend/`.
+
+## Cách dùng studio video
 
 1. **Hàng đợi project**: mỗi sản phẩm là 1 project, tự lưu trên iPhone, mở lại app là khôi phục đúng bước đang dở. Tối đa 12 project để tránh đầy bộ nhớ.
 2. **Sản phẩm**: dán link (chỉ lưu kèm — Gemini không tự đọc được link TikTok/Shopee bị chặn), chọn/dán ảnh sản phẩm hoặc ảnh nhân vật + sản phẩm, điền tên/giá/hoa hồng/chi tiết thật nếu biết.
@@ -46,8 +56,10 @@ Không phải app App Store, không sideload. Cài bằng Safari → **Chia sẻ
 - `index.html`, `styles.css`, `app.js`: giao diện + luồng iPhone, project/hàng đợi IndexedDB, dựng/xuất, ZIP.
 - `gemini.js`: Gemini FREE whitelist, gọi API, lỗi tiếng Việt (mock được khi test).
 - `projects.js`: trạng thái từng bước, hàng đợi, sanitize project cho ZIP.
+- `winwin.js`, `winwin-ui.js`: chấm điểm/lịch sử/checklist Win-Win thời trang nữ.
+- `tiktok-ui.js`, `backend/tiktok-backend.mjs`, `TIKTOK-CONNECT.md`: kết nối TikTok chính thức qua backend, không để secret trong PWA.
 - `core.js`: dịch lệnh, viết nội dung dự phòng, đóng ZIP.
 - `hf.js`: Hugging Face Space FREE dự phòng + tự chuyển nguồn.
-- `manifest.webmanifest`, `sw.js` (cache `huy-affiliate-iphone-v2.0.0`), `icons/`: PWA.
+- `manifest.webmanifest`, `sw.js` (cache `huy-affiliate-iphone-v2.2.0`), `icons/`: PWA.
 - `pc-receiver.mjs`: mở app qua Wi-Fi nhà.
 - `tests/`: `core.test.mjs`, `gemini.test.mjs` (mock Gemini), `ui.test.mjs`, `dom-smoke.mjs` (chạy app.js với DOM/IndexedDB giả, gồm reload khôi phục).

@@ -86,7 +86,7 @@
     delete clone.imageBlob;
     delete clone.videoBlob;
     clone.exportedAt = nowIso();
-    clone.app = 'Huy Affiliate Studio iPhone v2.0';
+    clone.app = 'Huy Affiliate Studio iPhone v2.2';
     return clone;
   }
   function scheduleText(content) {

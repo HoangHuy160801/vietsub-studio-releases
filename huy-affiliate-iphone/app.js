@@ -488,6 +488,19 @@ function bind(){
  $('copyScript').onclick=()=>copyText($('contentScript').value.trim(),'Đã copy kịch bản.');
  $('newProject').onclick=newProject;$('deleteProject').onclick=deleteCurrentProject;
  for(const id of['productLink','productName','productPrice','productCommission','productDetails','metaPrompt','contentAnalysis','contentHooks','contentScript','contentCaption','contentHashtags','contentSchedule','contentCheck']){const el=$(id);if(el)el.addEventListener('input',()=>{saveDraft();renderSteps()})}
+ document.addEventListener('ha-use-winwin-product',e=>{
+  const {product:p,content:c}=e.detail||{};if(!p||!c)return;
+  $('productLink').value=p.link||'';$('productName').value=p.name||'';
+  $('productPrice').value=p.price||'';
+  $('productCommission').value=p.commissionAmount?String(p.commissionAmount):(p.commissionRate?String(p.commissionRate)+'%':'');
+  $('productDetails').value=[p.category,p.details,p.notes].filter(Boolean).join(' · ');
+  $('command').value=c.actionVi||'';$('metaPrompt').value=c.metaPromptEn||'';
+  const content={productName:p.name,category:p.category,analysis:`Win-Win ${c.score.grade} ${c.score.total}/100 — ${c.score.verdict}. Số liệu cần xác nhận lại trong tài khoản TikTok trước khi đăng.`,hooks:c.hooks,script:c.script,caption:c.caption,hashtags:c.hashtags,metaPromptEn:c.metaPromptEn,actionVi:c.actionVi,schedule:[],contentCheck:{ok:true,warnings:[],fixes:[]},needsCheck:c.score.missing};
+  if(state.project){state.project.content=content;state.project.title=p.name;Projects.setStep(state.project,'input','done','Đã chọn từ Win-Win thời trang nữ');Projects.setStep(state.project,'gemini','done','Đã có hook/kịch bản/lệnh dự phòng; có thể bấm Gemini viết lại hay hơn')}
+  applyContent(content);collectInput();saveDraft();renderQueue();
+  $('queueCard').scrollIntoView({behavior:'smooth'});
+  status('Đã đưa sản phẩm Win-Win vào studio. Huy chọn ảnh nhân vật mặc đúng nguyên bộ đồ, rồi bấm Gemini viết lại hoặc Chuẩn bị Meta AI.');
+ });
  if('serviceWorker'in navigator&&location.protocol==='https:'){let refreshed=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(refreshed||state.generating||sessionStorage.getItem('ha_sw_reloaded'))return;refreshed=true;sessionStorage.setItem('ha_sw_reloaded','1');location.reload()});navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{})}
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&state.generating)wake(true)});
 }

@@ -1,6 +1,6 @@
 'use strict';
-const CACHE='huy-affiliate-iphone-v2.0.0';
-const ASSETS=['./','./index.html','./styles.css','./core.js','./gemini.js','./projects.js','./hf.js','./app.js','./manifest.webmanifest','./icons/icon-180.png','./icons/icon-192.png','./icons/icon-512.png','./icons/icon-maskable-512.png'];
+const CACHE='huy-affiliate-iphone-v2.2.0';
+const ASSETS=['./','./index.html','./styles.css','./core.js','./gemini.js','./projects.js','./winwin.js','./winwin-ui.js','./tiktok-ui.js','./hf.js','./app.js','./manifest.webmanifest','./icons/icon-180.png','./icons/icon-192.png','./icons/icon-512.png','./icons/icon-maskable-512.png'];
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting()));
 });

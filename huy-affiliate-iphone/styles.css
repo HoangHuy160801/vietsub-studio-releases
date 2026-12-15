@@ -34,3 +34,31 @@ textarea{margin-top:10px;font-size:16px}
 .projectItem .pMeta{display:block;color:var(--muted);font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .projectItem .pBadge{font-size:12px;font-weight:850;padding:5px 8px;border-radius:999px;background:rgba(255,255,255,.12);white-space:nowrap}
 details details{margin-top:10px}
+
+/* v2.1 Win-Win thời trang nữ */
+.wwHero{background:linear-gradient(145deg,rgba(255,79,163,.18),rgba(139,92,246,.16) 48%,rgba(34,211,238,.12));border-color:rgba(255,255,255,.22)}
+.wwHeroTop{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.wwHeroTop .label{margin-bottom:2px}
+.wwDailyBadge{flex:0 0 auto;text-align:center;font-size:11px;line-height:1.15;font-weight:900;letter-spacing:.08em;padding:9px 10px;border-radius:14px;color:#2b0a1d;background:linear-gradient(135deg,#fda4af,#fbbf24)}
+.wwStats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}
+.wwStats div{background:rgba(0,0,0,.24);border:1px solid var(--line);border-radius:16px;padding:11px 5px;text-align:center}
+.wwStats strong,.wwStats span{display:block}.wwStats strong{font-size:24px}.wwStats span{color:var(--muted);font-size:11px;font-weight:750;margin-top:2px}
+.wwProgressHead{display:flex;justify-content:space-between;gap:10px;font-size:14px}.wwProgressHead span{color:var(--muted);text-align:right}
+.wwProgress{height:10px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden;margin:8px 0 12px}.wwProgress i{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,var(--pink),#fbbf24,var(--cyan));transition:width .3s}
+.wwDailyTasks{display:grid;gap:8px}.wwTask{display:flex;gap:11px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:15px;background:rgba(0,0,0,.18);font-weight:750;line-height:1.35}
+.wwTask input{width:24px;height:24px;flex:0 0 auto;accent-color:#ec4899;margin:0}.wwTask.done{opacity:.68}.wwTask.done span{text-decoration:line-through}
+.wwDueList{margin-top:13px;display:grid;gap:8px}.wwDueItem{display:flex;justify-content:space-between;gap:10px;align-items:center;text-align:left;min-height:52px}.wwDueItem span{min-width:0;overflow:hidden;text-overflow:ellipsis}.wwDueItem small{color:#fde68a;white-space:nowrap}
+.wwShotPreview{display:block;width:min(100%,330px);max-height:430px;object-fit:contain;margin:12px auto 0;border-radius:18px;border:1px solid var(--line);background:#000}
+.wwLiveScore{display:grid;gap:4px;margin-top:14px;padding:14px;border-radius:16px;background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.35)}.wwLiveScore span{color:var(--muted);font-size:13px}
+.wwProductList{display:grid;gap:13px;margin-top:14px}.wwProduct{border:1px solid var(--line);border-radius:20px;padding:14px;background:rgba(0,0,0,.2)}
+.wwProduct.gradeA{border-color:rgba(52,211,153,.55);box-shadow:0 0 0 1px rgba(52,211,153,.12)}.wwProduct.gradeD{opacity:.82}
+.wwProductTop{display:flex;gap:12px}.wwThumb{width:82px;height:112px;flex:0 0 auto;object-fit:cover;border-radius:15px;background:rgba(255,255,255,.08)}.wwThumbEmpty{display:grid;place-items:center;font-size:38px}
+.wwProductMain{min-width:0;flex:1}.wwProductMain h3{margin:7px 0 5px;font-size:18px;line-height:1.25}.wwProductMain p{margin:3px 0;line-height:1.4}
+.wwBadges{display:flex;flex-wrap:wrap;gap:6px}.wwBadges span{font-size:11px;font-weight:850;padding:5px 8px;border-radius:999px;background:rgba(255,255,255,.11)}.wwBadges .wwGrade{background:linear-gradient(135deg,#34d399,#22d3ee);color:#052e2b}.gradeB .wwGrade{background:linear-gradient(135deg,#fbbf24,#fb7185);color:#3a1602}.gradeC .wwGrade,.gradeD .wwGrade{background:rgba(255,255,255,.16);color:var(--text)}
+.wwVerdict{font-weight:800;color:#a7f3d0;line-height:1.45}.wwMissing{color:#fde68a;background:rgba(251,191,36,.09);border:1px solid rgba(251,191,36,.28);padding:10px;border-radius:13px;line-height:1.4}
+.wwBreakdown{margin-top:9px}.wwScoreRow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.08)}.wwScoreRow span{font-weight:750}.wwScoreRow small{display:block;color:var(--muted);font-weight:600;margin-top:2px}.wwScoreRow i{grid-column:1/-1;height:7px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden}.wwScoreRow b{display:block;height:100%;background:linear-gradient(90deg,var(--pink),var(--cyan))}
+.wwHistoryRow{display:grid;grid-template-columns:74px 76px minmax(0,1fr);gap:8px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:13px}.wwHistoryRow small{color:var(--muted)}
+.wwActions .wwUse{grid-column:1/-1;margin-top:0;min-height:58px}.wwEmpty{text-align:center;padding:24px 12px;border:1px dashed var(--line);border-radius:18px}.wwEmpty span{font-size:48px}.wwEmpty strong{display:block;font-size:19px;margin:8px}.wwEmpty p{color:var(--muted);line-height:1.45}
+input[type=search],input[type=date]{margin-top:10px;min-height:54px;font-size:16px}.field input[type=date]{margin-top:7px}
+@media(max-width:380px){.wwStats{grid-template-columns:repeat(2,minmax(0,1fr))}.wwProductTop{gap:9px}.wwThumb{width:68px;height:96px}.wwHistoryRow{grid-template-columns:62px 68px minmax(0,1fr)}}
+.ttCard{padding:13px 15px}.ttCard>details{margin:0;border:0;padding:0}.ttCard summary{font-size:17px}.ttStatus{border-radius:13px;padding:10px}.ttStatus.warn{background:rgba(251,191,36,.09);border:1px solid rgba(251,191,36,.3)}.ttStatus.ok{background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.35)}.ttConnect{margin-top:0}.ttOrdersResult{display:grid;gap:4px;margin-top:10px}.ttOrdersResult span,.ttOrdersResult small{color:var(--muted)}
+.studioDetails{margin:4px 0 14px}.studioDetails>summary{font-size:19px;font-weight:900;padding:16px;border:1px solid var(--line);border-radius:20px;background:rgba(255,255,255,.06);list-style:none}.studioDetails>summary::-webkit-details-marker{display:none}.studioDetails[open]>summary{margin-bottom:12px}
