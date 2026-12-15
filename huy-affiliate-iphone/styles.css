@@ -18,3 +18,19 @@ textarea,input,select{width:100%;border:1px solid var(--line);border-radius:16px
 #toast{position:fixed;left:16px;right:16px;top:calc(82px + env(safe-area-inset-top));z-index:20;max-height:32vh;overflow:auto;background:#fff;color:#171126;border-radius:16px;padding:14px;font-weight:800;box-shadow:0 16px 40px rgba(0,0,0,.4);opacity:0;transform:translateY(-10px);pointer-events:none;transition:.25s;overflow-wrap:anywhere}#toast.show{opacity:1;transform:none}
 @media(max-width:430px){main{padding:12px}.card{padding:15px;border-radius:22px}.grid{gap:8px}button,.link{padding:11px 8px}}
 .wide{width:100%;margin-top:10px}
+input[type=url],input[type=text],input[type=password]{margin-top:10px;min-height:54px;font-size:16px}
+textarea{margin-top:10px;font-size:16px}
+.field{display:block;margin-top:12px}.field textarea,.field input{margin-top:7px;font-weight:600}
+.warn{border:1px solid rgba(251,191,36,.45);background:rgba(251,191,36,.08);border-radius:14px;padding:11px}
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.step{font-size:12px;font-weight:800;padding:6px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.step.done{color:#052e1b;background:#34d399;border-color:transparent}
+.step.doing{color:#082f3a;background:var(--cyan);border-color:transparent}
+.step.error{color:#3a0a12;background:#fb7185;border-color:transparent}
+.projectList{display:grid;gap:8px}
+.projectItem{display:flex;align-items:center;gap:10px;width:100%;text-align:left;min-height:56px}
+.projectItem.active{border-color:var(--cyan);background:rgba(34,211,238,.12)}
+.projectItem .pTitle{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.projectItem .pMeta{display:block;color:var(--muted);font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.projectItem .pBadge{font-size:12px;font-weight:850;padding:5px 8px;border-radius:999px;background:rgba(255,255,255,.12);white-space:nowrap}
+details details{margin-top:10px}

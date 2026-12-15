@@ -1,6 +1,6 @@
 'use strict';
-const CACHE='huy-affiliate-iphone-v1.5.1';
-const ASSETS=['./','./index.html','./styles.css','./core.js','./hf.js','./app.js','./manifest.webmanifest','./icons/icon-180.png','./icons/icon-192.png','./icons/icon-512.png','./icons/icon-maskable-512.png'];
+const CACHE='huy-affiliate-iphone-v2.0.0';
+const ASSETS=['./','./index.html','./styles.css','./core.js','./gemini.js','./projects.js','./hf.js','./app.js','./manifest.webmanifest','./icons/icon-180.png','./icons/icon-192.png','./icons/icon-512.png','./icons/icon-maskable-512.png'];
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting()));
 });
@@ -9,7 +9,7 @@ self.addEventListener('activate',event=>{
 });
 self.addEventListener('fetch',event=>{
   const url=new URL(event.request.url);
-  // Không cache Hugging Face, token, video hay API PC.
+  // Không cache Gemini/Hugging Face, key/token, video hay API PC (chỉ cache same-origin GET).
   if(event.request.method!=='GET'||url.origin!==self.location.origin)return;
   event.respondWith((async()=>{
     const cache=await caches.open(CACHE);

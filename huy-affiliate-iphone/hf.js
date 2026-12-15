@@ -307,10 +307,10 @@
   }
   function quotaCircuitError(tokenState='unchecked',count=3){
     let message;
-    if(tokenState==='missing')message='Chưa lưu HF token và quota ẩn danh hôm nay đã hết. Mở mục “HF token FREE” → dán token Read → bấm Lưu token (app tự kiểm tra), rồi tạo lại. Hoặc bấm “Tạo bằng Meta AI” / chờ quota reset.';
+    if(tokenState==='missing')message='Chưa lưu HF token và quota ẩn danh hôm nay đã hết. Mở mục “HF token FREE” → dán token Read → bấm Lưu token (app tự kiểm tra), rồi tạo lại. Hoặc dùng bước 3 Meta AI ở trên / chờ quota reset.';
     else if(tokenState==='valid')message='Token HF hợp lệ nhưng quota ZeroGPU của tài khoản hôm nay đã hết. App đã dừng sớm, không thử hết các nguồn. Bấm “Tạo bằng Meta AI” hoặc chờ quota reset rồi tạo lại.';
-    else if(tokenState==='invalid'||tokenState==='forbidden'||tokenState==='malformed')message='HF token chưa dùng được và các nguồn FREE đều báo hết quota. Mở mục “HF token FREE” → kiểm tra/tạo token Read mới → bấm Lưu token. Hoặc bấm “Tạo bằng Meta AI” / chờ quota reset.';
-    else message='Các nguồn FREE cùng báo hết quota ZeroGPU. Token đã lưu nhưng chưa được xác nhận trong lần mở app này: mở mục “HF token FREE” → bấm “Kiểm tra kết nối”. Nếu báo hợp lệ mà vẫn hết quota thì chờ quota reset hoặc bấm “Tạo bằng Meta AI”.';
+    else if(tokenState==='invalid'||tokenState==='forbidden'||tokenState==='malformed')message='HF token chưa dùng được và các nguồn FREE đều báo hết quota. Mở mục “HF token FREE” → kiểm tra/tạo token Read mới → bấm Lưu token. Hoặc dùng bước 3 Meta AI ở trên / chờ quota reset.';
+    else message='Các nguồn FREE cùng báo hết quota ZeroGPU. Token đã lưu nhưng chưa được xác nhận trong lần mở app này: mở mục “HF token FREE” → bấm “Kiểm tra kết nối”. Nếu báo hợp lệ mà vẫn hết quota thì chờ quota reset hoặc dùng bước 3 Meta AI ở trên.';
     const e=new Error(message);e.kind='quota';e.code='HF_QUOTA_CIRCUIT';e.quotaCount=count;e.tokenState=tokenState;e.showToast=false;return e;
   }
   async function generateWithFailover({imageBlob,filename,prompt,negativePrompt,duration=5,token='',tokenState='',spaceId='auto',signal,onStatus,onJob,stopAfterGpuError=false,fetchImpl=null,clientFactory=null,quotaLimit=3}){

@@ -3,53 +3,113 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#120d24"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Huy Affiliate">
-<meta name="description" content="Nhập ảnh, nhập lệnh, tạo video 9:16."><title>Huy Affiliate Studio</title>
+<meta name="description" content="Gemini FREE phân tích sản phẩm, Meta AI tạo chuyển động, xuất video affiliate 9:16."><title>Huy Affiliate Studio v2.0</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="styles.css"><script defer src="core.js"></script><script defer src="hf.js"></script><script defer src="app.js"></script>
+<link rel="stylesheet" href="styles.css"><script defer src="core.js"></script><script defer src="gemini.js"></script><script defer src="projects.js"></script><script defer src="hf.js"></script><script defer src="app.js"></script>
 </head><body>
-<header><img src="icons/icon-192.png" alt=""><div><strong>Huy Affiliate Studio</strong><span>Ảnh + lệnh → video 9:16</span></div><b>9:16</b></header>
+<header><img src="icons/icon-192.png" alt=""><div><strong>Huy Affiliate Studio</strong><span>Gemini FREE + Meta AI → video 9:16</span></div><b>v2.0</b></header>
 <main>
+<section class="card" id="queueCard">
+<label class="label">Hàng đợi project</label>
+<div id="stepBar" class="steps" aria-live="polite"></div>
+<div id="projectList" class="projectList"></div>
+<div class="grid"><button id="newProject" class="secondary" type="button">➕ Project mới</button><button id="deleteProject" class="secondary" type="button">🗑️ Xóa project này</button></div>
+<button id="zipBtn2" class="secondary wide" type="button">📦 Đóng gói ZIP project này (ảnh + nội dung, kèm video nếu còn trong phiên)</button>
+<p class="hint">Project tự lưu trên iPhone này (IndexedDB), mở lại app là khôi phục. App chỉ giữ ảnh 9:16 đã nén + nội dung chữ, không giữ clip/video lớn để tránh sập Safari — video xong Huy tải/chia sẻ hoặc đóng gói ZIP ngay.</p>
+</section>
+
 <section class="card">
-<label class="label">1 · Nhập ảnh</label>
+<label class="label">1 · Sản phẩm</label>
+<input id="productLink" type="url" inputmode="url" autocomplete="off" placeholder="Dán link sản phẩm TikTok/Shopee (nếu có)">
+<p class="hint">Link chỉ để lưu kèm project: Gemini không tự đọc được link TikTok/Shopee bị chặn. Muốn phân tích đúng, thêm ảnh + tên/chi tiết thật bên dưới.</p>
 <div id="dropZone" role="button" tabindex="0" aria-label="Chọn ảnh">
 <input id="imageInput" type="file" accept="image/*" hidden>
-<div id="dropEmpty"><span>🖼️</span><strong>Chạm để chọn ảnh</strong><small>hoặc dán ảnh vào đây</small></div>
+<div id="dropEmpty"><span>🖼️</span><strong>Chạm để chọn ảnh</strong><small>ảnh sản phẩm, hoặc ảnh nhân vật + sản phẩm</small></div>
 <img id="imagePreview" alt="Ảnh 9:16" hidden><em id="frameBadge" hidden>9:16</em>
 </div>
 <div class="grid"><button id="chooseImage" class="secondary" type="button">📷 Chọn ảnh</button><button id="pasteImage" class="secondary" type="button">📋 Dán ảnh</button></div>
-<p id="imageInfo" class="hint">Ảnh sẽ tự chuẩn bị khung dọc 9:16, giữ trọn nhân vật và sản phẩm.</p>
+<p id="imageInfo" class="hint">Ảnh sẽ tự chuẩn bị khung dọc 9:16, giữ trọn nhân vật và sản phẩm. Ảnh nhân vật mặc/cầm đúng sản phẩm cho kết quả Meta AI tốt nhất.</p>
+<input id="productName" type="text" autocomplete="off" placeholder="Tên sản phẩm (nếu biết)">
+<div class="grid">
+<input id="productPrice" type="text" inputmode="decimal" autocomplete="off" placeholder="Giá, vd 299000">
+<input id="productCommission" type="text" autocomplete="off" placeholder="Hoa hồng, vd 15%">
+</div>
+<textarea id="productDetails" rows="3" placeholder="Chi tiết thật: chất liệu, size, màu, điểm nổi bật... (Gemini không bịa giá/công dụng ngoài phần này)"></textarea>
 </section>
+
 <section class="card">
-<label class="label" for="command">2 · Nhập lệnh</label>
-<textarea id="command" rows="4" placeholder="Nhập lệnh tiếng Việt hoặc English — ví dụ: Cầm điện thoại trước gương, xoay nhẹ / Hold a phone in front of a mirror and turn gently"></textarea>
+<label class="label">2 · Gemini FREE phân tích + viết hết</label>
+<details id="geminiDetails">
+<summary id="geminiSummary">Gemini API key FREE · Chưa lưu</summary>
+<input id="geminiKey" type="password" autocomplete="off" placeholder="Dán Gemini API key của Huy vào đây">
+<label class="field">Model FREE (app khóa danh sách, không có model trả phí)<select id="geminiModel"></select><small id="geminiModelNote"></small></label>
+<div class="grid"><button id="saveGeminiKey" class="secondary" type="button">Lưu key</button><button id="checkGemini" class="secondary" type="button">Kiểm tra kết nối</button><a class="secondary link" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Lấy key FREE</a><button id="deleteGeminiKey" class="secondary" type="button">Xóa key khỏi máy</button></div>
+<p id="geminiKeyStatus" class="hint"></p>
+<p class="hint warn">Bảo mật key trên PWA: key chỉ lưu trong bộ nhớ trình duyệt (localStorage) trên chính iPhone này, không mã hóa như kho khóa native — ai cầm máy mở app cũng có thể dùng key. App chỉ gửi key thẳng tới Google (generativelanguage.googleapis.com), không gửi đi nơi khác và không đưa key vào ZIP. Huy nên khóa iPhone, giới hạn key chỉ cho Gemini API trong AI Studio, xóa key khi không dùng, và tuyệt đối không gửi key qua chat. Nội dung/ảnh gửi cho Gemini free-tier có thể được Google dùng để cải thiện sản phẩm theo điều khoản của Google.</p>
+</details>
+<label class="field" for="command">Hành động nhân vật mong muốn (tiếng Việt hoặc English)</label>
+<textarea id="command" rows="3" placeholder="Ví dụ: Cầm điện thoại trước gương, xoay nhẹ, khoe rõ sản phẩm — hoặc để trống cho Gemini tự đề xuất"></textarea>
+<button id="geminiBtn" class="primary" type="button">✨ Gemini phân tích + viết hook/kịch bản/caption</button>
+<p id="geminiStatus" class="status" aria-live="polite"></p>
+<p id="geminiQuotaNote" class="hint"></p>
+<div id="contentCard" hidden>
+<label class="field">Phân tích sản phẩm<textarea id="contentAnalysis" rows="3"></textarea></label>
+<label class="field">Hook mở đầu (3 lựa chọn, mỗi dòng 1 hook)<textarea id="contentHooks" rows="3"></textarea></label>
+<label class="field">Kịch bản đọc 12–18 giây<textarea id="contentScript" rows="4"></textarea></label>
+<label class="field">Caption đăng bài<textarea id="contentCaption" rows="5"></textarea></label>
+<label class="field">Hashtag<input id="contentHashtags" type="text" autocomplete="off"></label>
+<label class="field">Lịch đăng gợi ý<textarea id="contentSchedule" rows="4"></textarea></label>
+<label class="field">Kiểm tra nội dung / điểm cần Huy xác nhận<textarea id="contentCheck" rows="4"></textarea></label>
+<div class="grid"><button id="copyCaption" class="secondary" type="button">📋 Copy caption + hashtag</button><button id="copyScript" class="secondary" type="button">📋 Copy kịch bản</button></div>
+</div>
+</section>
+
+<section class="card">
+<label class="label">3 · Chuẩn bị cho Meta AI</label>
+<label class="field">Lệnh tiếng Anh gửi Meta AI (Gemini viết, Huy sửa được)<textarea id="metaPrompt" rows="5" placeholder="Bấm Gemini ở bước 2, hoặc nhập lệnh hành động rồi bấm Chuẩn bị — app tự dịch sang prompt tiếng Anh"></textarea></label>
 <div class="grid">
 <label class="field">Thời lượng xuất<select id="exportDuration"><option value="10">10 giây</option><option value="12">12 giây</option><option value="15" selected>15 giây</option><option value="18">18 giây</option><option value="20">20 giây</option></select></label>
 <label class="field">Chất lượng xuất<select id="exportQuality"><option value="720">720×1280</option><option value="1080" selected>1080×1920</option><option value="2160">4K 2160×3840</option></select><small id="qualityHint">9:16 · bitrate cao</small></label>
 </div>
-<p id="durationHint" class="hint"></p><div id="partialActions" class="grid" hidden><button id="exportPartial" class="secondary" type="button">Xuất phần đã có</button><button id="loopPartial" class="secondary" type="button">Lặp đoạn cuối đủ thời lượng</button></div>
-<button id="generateBtn" class="primary" type="button">✨ Tạo video</button>
-<button id="cancelBtn" class="cancel" type="button" hidden>Hủy</button>
-<p id="status" class="status" aria-live="polite"></p>
-<button id="metaBtn" class="secondary wide" type="button">✨ Tạo bằng Meta AI</button>
-<p class="hint">Meta AI: app copy lệnh tiếng Anh + lưu ảnh 9:16 rồi mở meta.ai. Huy tải ảnh lên, dán lệnh, bấm Animate.</p>
+<button id="metaPrepare" class="primary" type="button">✨ Chuẩn bị ảnh 9:16 + copy lệnh Meta AI</button>
+<div class="grid"><button id="metaShare" class="secondary" type="button">↗️ Chia sẻ ảnh + lệnh</button><button id="metaOpen" class="secondary" type="button">🌐 Mở meta.ai</button></div>
+<p class="hint">Trong Meta AI: tải ảnh 9:16 lên → dán lệnh đã copy → bấm Animate. Tạo xong tải clip về máy rồi nhập ở bước 4. App không tự đăng nhập hay điều khiển tài khoản Meta AI của Huy.</p>
+<p id="durationHint" class="hint"></p>
+</section>
+
+<section class="card">
+<label class="label">4 · Nhập clip Meta AI → dựng/xuất</label>
 <input id="videoInput" type="file" accept="video/*" hidden>
-<button id="importVideo" class="secondary wide" type="button">⬆️ Nhập video Meta AI để xuất 10–20s</button>
+<button id="importVideo" class="secondary wide" type="button">⬆️ Nhập clip Meta AI để xuất 10–20s</button>
+<p id="clipInfo" class="hint">Clip ngắn hơn thời lượng chọn sẽ được lặp nối tiếp cho đủ giây. Clip chỉ giữ trong phiên mở app, không lưu vào project.</p>
+<div id="partialActions" class="grid" hidden><button id="exportPartial" class="secondary" type="button">Xuất phần đã có</button><button id="loopPartial" class="secondary" type="button">Lặp đoạn cuối đủ thời lượng</button></div>
+<p id="status" class="status" aria-live="polite"></p>
+<details id="hfDetails">
+<summary>Tùy chọn phụ: tạo chuyển động bằng HF FREE (quota hay hết)</summary>
+<p class="hint">Đường chính của v2.0 là Gemini + Meta AI ở trên. HF FREE giữ lại làm dự phòng, chỉ nguồn miễn phí, hết quota sẽ báo rõ.</p>
+<button id="generateBtn" class="secondary wide" type="button">✨ Tạo video bằng HF FREE</button>
+<button id="cancelBtn" class="cancel" type="button" hidden>Hủy</button>
 <details id="tokenDetails"><summary id="tokenSummary">HF token FREE · Chưa lưu</summary>
 <input id="hfToken" type="password" autocomplete="off" placeholder="hf_...">
 <div class="grid"><button id="saveToken" class="secondary" type="button">Lưu token</button><button id="checkToken" class="secondary" type="button">Kiểm tra kết nối</button><a class="secondary link" href="https://huggingface.co/settings/tokens" target="_blank" rel="noopener">Tạo token Read</a></div>
 <p id="tokenStatus" class="hint">Chưa lưu token: app dùng quota ẩn danh, dễ hết hơn. Dán token Read rồi bấm Lưu token; app tự kiểm tra. Token chỉ lưu trên iPhone này.</p></details>
+</details>
 </section>
+
 <section id="segmentCard" class="card" hidden>
 <label class="label" id="segmentTitle">Xem mẫu đoạn</label>
 <div class="videoShell"><video id="segmentVideo" controls autoplay muted playsinline loop preload="metadata"></video></div>
 <p class="hint">Kiểm tra mặt, tóc, trang phục, sản phẩm, bối cảnh và góc máy. Lệch thì tạo lại đoạn này; app chỉ ghép khi Huy bấm Đạt.</p>
 <div class="grid"><button id="approveSegment" class="secondary" type="button">✅ Đạt, tiếp tục</button><button id="regenSegment" class="secondary" type="button">↻ Tạo lại đoạn này</button></div>
 </section>
+
 <section id="resultCard" class="card" hidden>
-<label class="label">3 · Video</label>
+<label class="label">5 · Video + gói đăng bài</label>
 <div class="videoShell"><video id="resultVideo" controls autoplay muted playsinline loop preload="metadata"></video></div>
 <p id="videoInfo" class="hint"></p>
-<div class="grid"><button id="downloadVideo" class="secondary" type="button">⬇️ Tải MP4</button><button id="shareVideo" class="secondary" type="button">↗️ Chia sẻ</button><button id="fullscreenVideo" class="secondary" type="button">⛶ Toàn màn hình</button><button id="recreateVideo" class="secondary" type="button">↻ Tạo lại</button></div>
+<div class="grid"><button id="downloadVideo" class="secondary" type="button">⬇️ Tải MP4</button><button id="shareVideo" class="secondary" type="button">↗️ Chia sẻ video</button><button id="fullscreenVideo" class="secondary" type="button">⛶ Toàn màn hình</button><button id="recreateVideo" class="secondary" type="button">↻ Xuất lại</button></div>
+<button id="zipBtn" class="primary" type="button">📦 Đóng gói đăng bài ZIP</button>
+<p class="hint">ZIP gồm video (nếu còn trong phiên), ảnh 9:16, caption, hook/kịch bản, hashtag, prompt Meta AI, lịch đăng, kiểm tra nội dung, checklist và project JSON. Không chứa Gemini key/HF token. Trước khi đăng: kiểm tra giá/hoa hồng, ghim đúng sản phẩm, bật nhãn AI + tiếp thị liên kết.</p>
 </section>
 </main><div id="toast" role="status" aria-live="polite"></div>
 </body></html>
